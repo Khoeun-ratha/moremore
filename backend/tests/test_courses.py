@@ -49,25 +49,30 @@ def test_recommended_requires_auth(client):
     assert client.get("/api/v1/courses/recommended").status_code == 401
 
 
-def test_recommended_favors_engaged_category_and_excludes_completed(client, admin_headers, user_headers):
+def test_recommended_favors_engaged_category_and_excludes_started(client, admin_headers, user_headers):
+    def lesson(course):
+        return client.post(
+            f"/api/v1/courses/{course['id']}/lessons",
+            json={"title": "Lesson", "order_index": 1, "content": ""},
+            headers=admin_headers,
+        ).json()
+
     course_a = _create_course(client, admin_headers, title="Python Basics", category="programming")
-    lesson_a = client.post(
-        f"/api/v1/courses/{course_a['id']}/lessons",
-        json={"title": "Lesson", "order_index": 1, "content": ""},
-        headers=admin_headers,
-    ).json()
+    lesson_a = lesson(course_a)
     course_b = _create_course(client, admin_headers, title="Advanced Python", category="programming")
     course_c = _create_course(client, admin_headers, title="Watercolor Painting", category="art")
+    course_d = _create_course(client, admin_headers, title="Go Basics", category="programming")
+    lesson_d1, _lesson_d2 = lesson(course_d), lesson(course_d)
 
-    # complete course A entirely -> engaged with "programming", but course A itself is done
+    # Course A finished, course D started: both already on the learner's Home screen.
     client.post(f"/api/v1/lessons/{lesson_a['id']}/complete", headers=user_headers)
+    client.post(f"/api/v1/lessons/{lesson_d1['id']}/complete", headers=user_headers)
 
     resp = client.get("/api/v1/courses/recommended", headers=user_headers)
     assert resp.status_code == 200
-    recommended_ids = {c["id"] for c in resp.json()}
-    assert course_b["id"] in recommended_ids
-    assert course_a["id"] not in recommended_ids
-    assert course_c["id"] not in recommended_ids
+    ids = [c["id"] for c in resp.json()]
+    # Engaged category first, then the rest of the catalog tops up the row.
+    assert ids == [course_b["id"], course_c["id"]]
 
 
 def test_update_and_delete_course(client, admin_headers):

@@ -1,44 +1,38 @@
 """Extension point for future AI-driven recommendations and adaptive quizzes.
 
-Current implementation is a naive heuristic: courses in categories the user
-has already engaged with (via lesson progress), ranked by overall popularity,
-excluding courses the user has already completed. Swap the body of
-`get_recommendations` for a model-backed ranking later without touching callers.
+Current implementation is a simple heuristic:
+  1. never recommend a course the learner has already started (it's already on
+     their Home screen under "Enrolled") or finished;
+  2. prefer courses in categories they've engaged with;
+  3. top up from the rest of the catalog, best-rated (then newest) first, so a
+     learner who has explored one small category still gets a full row.
+Swap the body of `get_recommendations` for a model-backed ranking later without
+touching callers.
 """
 
-from sqlalchemy import func
-from sqlalchemy.orm import Session
-
-from app.models.course import Course, Lesson
-from app.models.progress import LessonProgress
+from app.db.store import Store
+from app.models import COURSES, LESSON_PROGRESS
+from app.services.review_service import get_rating_map
 
 
-def get_recommendations(db: Session, user_id: int, limit: int = 5) -> list[Course]:
-    engaged_categories = (
-        db.query(Course.category)
-        .join(Lesson, Lesson.course_id == Course.id)
-        .join(LessonProgress, LessonProgress.lesson_id == Lesson.id)
-        .filter(LessonProgress.user_id == user_id)
-        .distinct()
-        .all()
-    )
-    categories = [c[0] for c in engaged_categories]
+def get_recommendations(db: Store, user_id: int, limit: int = 5) -> list[dict]:
+    courses = {c["id"]: c for c in db.all(COURSES)}
+    started_ids = {
+        p["course_id"] for p in db.where(LESSON_PROGRESS, user_id=user_id) if p.get("course_id") in courses
+    }
+    categories = {courses[cid]["category"] for cid in started_ids}
+    ratings = get_rating_map(db)
 
-    completed_course_ids = (
-        db.query(Course.id)
-        .join(Lesson, Lesson.course_id == Course.id)
-        .join(LessonProgress, LessonProgress.lesson_id == Lesson.id)
-        .filter(LessonProgress.user_id == user_id)
-        .group_by(Course.id)
-        .having(func.count(Lesson.id.distinct()) == func.count(LessonProgress.id))
-        .all()
-    )
-    completed_ids = {c[0] for c in completed_course_ids}
+    def rank(course: dict):
+        avg, count = ratings.get(course["id"], (0.0, 0))
+        return (
+            course["category"] in categories,  # engaged categories first
+            avg,
+            count,
+            course["created_at"],
+            course["id"],
+        )
 
-    query = db.query(Course)
-    if categories:
-        query = query.filter(Course.category.in_(categories))
-    if completed_ids:
-        query = query.filter(~Course.id.in_(completed_ids))
-
-    return query.order_by(Course.created_at.desc()).limit(limit).all()
+    candidates = [c for c in courses.values() if c["id"] not in started_ids]
+    candidates.sort(key=rank, reverse=True)
+    return candidates[:limit]

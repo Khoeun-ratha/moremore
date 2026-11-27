@@ -33,7 +33,7 @@ const sparkles = Array.from({ length: 14 }, (_, i) => ({
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(180deg, #f7f5ff 0%, #f8f7fc 50%, #f3f1fb 100%);
+  background: var(--surface-bg);
 }
 
 .bg__blob {
@@ -49,7 +49,7 @@ const sparkles = Array.from({ length: 14 }, (_, i) => ({
   height: 52vmax;
   top: -18vmax;
   left: -14vmax;
-  background: radial-gradient(circle, rgba(108, 76, 240, 0.55), transparent 65%);
+  background: radial-gradient(circle, rgba(var(--brand-rgb), 0.30), transparent 65%);
   animation: drift-a 26s ease-in-out infinite alternate;
 }
 
@@ -58,7 +58,7 @@ const sparkles = Array.from({ length: 14 }, (_, i) => ({
   height: 44vmax;
   top: 10vh;
   right: -16vmax;
-  background: radial-gradient(circle, rgba(41, 182, 246, 0.45), transparent 65%);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 65%);
   animation: drift-b 32s ease-in-out infinite alternate;
 }
 
@@ -67,7 +67,7 @@ const sparkles = Array.from({ length: 14 }, (_, i) => ({
   height: 46vmax;
   bottom: -20vmax;
   left: 8vw;
-  background: radial-gradient(circle, rgba(240, 108, 200, 0.4), transparent 65%);
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.14), transparent 65%);
   animation: drift-c 29s ease-in-out infinite alternate;
 }
 
@@ -76,14 +76,14 @@ const sparkles = Array.from({ length: 14 }, (_, i) => ({
   height: 34vmax;
   bottom: -10vmax;
   right: 4vw;
-  background: radial-gradient(circle, rgba(31, 174, 107, 0.35), transparent 65%);
+  background: radial-gradient(circle, rgba(var(--brand-rgb), 0.12), transparent 65%);
   animation: drift-a 35s ease-in-out infinite alternate-reverse;
 }
 
 .bg__grid {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(108, 76, 240, 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(154, 163, 173, 0.07) 1px, transparent 1px);
   background-size: 26px 26px;
   mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
 }
@@ -92,7 +92,7 @@ const sparkles = Array.from({ length: 14 }, (_, i) => ({
   position: absolute;
   bottom: -20px;
   border-radius: 50%;
-  background: rgba(108, 76, 240, 0.18);
+  background: rgba(var(--brand-rgb), 0.22);
   animation-name: rise;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -131,5 +131,12 @@ const sparkles = Array.from({ length: 14 }, (_, i) => ({
   .bg__sparkle {
     display: none;
   }
+}
+
+/* Flat background like the reference: decorations are switched off. */
+.bg__blob,
+.bg__grid,
+.bg__sparkle {
+  display: none;
 }
 </style>

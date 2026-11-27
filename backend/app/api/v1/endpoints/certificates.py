@@ -1,28 +1,30 @@
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import or_
-from sqlalchemy.orm import Session, selectinload
 
 from app.core.dependencies import get_current_user, get_db, require_admin
 from app.core.exceptions import AppError
-from app.models.certificate import Certificate
-from app.models.course import Course
-from app.models.user import User
+from app.db.store import Store
+from app.models import CERTIFICATES, COURSES, USERS
 from app.schemas.certificate import CertificateAdminOut, CertificateOut
 from app.schemas.common import Page
 
 router = APIRouter(prefix="/certificates", tags=["certificates"])
 
 
-def _to_admin_out(c: Certificate) -> CertificateAdminOut:
+def _newest_first(certs: list[dict]) -> list[dict]:
+    return sorted(certs, key=lambda c: (c["issued_at"], c["id"]), reverse=True)
+
+
+def _to_admin_out(c: dict, users: dict, courses: dict) -> CertificateAdminOut:
+    user, course = users[c["user_id"]], courses[c["course_id"]]
     return CertificateAdminOut(
-        id=c.id,
-        course_id=c.course_id,
-        course_title=c.course.title,
-        user_id=c.user_id,
-        user_full_name=c.user.full_name,
-        user_email=c.user.email,
-        certificate_number=c.certificate_number,
-        issued_at=c.issued_at,
+        id=c["id"],
+        course_id=c["course_id"],
+        course_title=course["title"],
+        user_id=c["user_id"],
+        user_full_name=user["full_name"],
+        user_email=user["email"],
+        certificate_number=c["certificate_number"],
+        issued_at=c["issued_at"],
     )
 
 
@@ -33,65 +35,55 @@ def list_certificates(
     course_id: int | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
-    db: Session = Depends(get_db),
-    _admin: User = Depends(require_admin),
+    db: Store = Depends(get_db),
+    _admin: dict = Depends(require_admin),
 ):
-    query = (
-        db.query(Certificate)
-        .join(User, Certificate.user_id == User.id)
-        .join(Course, Certificate.course_id == Course.id)
-        .options(selectinload(Certificate.course), selectinload(Certificate.user))
-    )
-    if user_id:
-        query = query.filter(Certificate.user_id == user_id)
+    users = {u["id"]: u for u in db.all(USERS)}
+    courses = {c["id"]: c for c in db.all(COURSES)}
+    certs = db.where(CERTIFICATES, user_id=user_id) if user_id else db.all(CERTIFICATES)
+    certs = [c for c in certs if c["user_id"] in users and c["course_id"] in courses]
     if course_id:
-        query = query.filter(Certificate.course_id == course_id)
+        certs = [c for c in certs if c["course_id"] == course_id]
     if q:
-        like = f"%{q}%"
-        query = query.filter(
-            or_(
-                Certificate.certificate_number.ilike(like),
-                User.full_name.ilike(like),
-                User.email.ilike(like),
-                Course.title.ilike(like),
-            )
-        )
+        needle = q.lower()
+        certs = [
+            c for c in certs
+            if needle in c["certificate_number"].lower()
+            or needle in users[c["user_id"]]["full_name"].lower()
+            or needle in users[c["user_id"]]["email"].lower()
+            or needle in courses[c["course_id"]]["title"].lower()
+        ]
 
-    total = query.count()
-    certs = query.order_by(Certificate.issued_at.desc()).offset((page - 1) * page_size).limit(page_size).all()
-
-    return Page(items=[_to_admin_out(c) for c in certs], total=total, page=page, page_size=page_size)
+    certs = _newest_first(certs)
+    page_items = certs[(page - 1) * page_size : page * page_size]
+    return Page(
+        items=[_to_admin_out(c, users, courses) for c in page_items], total=len(certs), page=page, page_size=page_size
+    )
 
 
 @router.get("/me", response_model=list[CertificateOut])
-def my_certificates(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    certs = (
-        db.query(Certificate)
-        .options(selectinload(Certificate.course))
-        .filter(Certificate.user_id == user.id)
-        .order_by(Certificate.issued_at.desc())
-        .all()
-    )
+def my_certificates(db: Store = Depends(get_db), user: dict = Depends(get_current_user)):
+    certs = _newest_first(db.where(CERTIFICATES, user_id=user["id"]))
+    courses = db.get_many(COURSES, {c["course_id"] for c in certs})
     return [
         CertificateOut(
-            id=c.id,
-            course_id=c.course_id,
-            course_title=c.course.title,
-            certificate_number=c.certificate_number,
-            issued_at=c.issued_at,
+            id=c["id"],
+            course_id=c["course_id"],
+            course_title=courses[str(c["course_id"])]["title"],
+            certificate_number=c["certificate_number"],
+            issued_at=c["issued_at"],
         )
         for c in certs
+        if str(c["course_id"]) in courses
     ]
 
 
 @router.get("/{certificate_id}", response_model=CertificateAdminOut)
-def get_certificate(certificate_id: int, db: Session = Depends(get_db), _admin: User = Depends(require_admin)):
-    cert = (
-        db.query(Certificate)
-        .options(selectinload(Certificate.course), selectinload(Certificate.user))
-        .filter(Certificate.id == certificate_id)
-        .first()
-    )
-    if cert is None:
+def get_certificate(certificate_id: int, db: Store = Depends(get_db), _admin: dict = Depends(require_admin)):
+    matches = db.where(CERTIFICATES, id=certificate_id)
+    cert = matches[0] if matches else None
+    user = db.get(USERS, cert["user_id"]) if cert else None
+    course = db.get(COURSES, cert["course_id"]) if cert else None
+    if cert is None or user is None or course is None:
         raise AppError(404, "Certificate not found")
-    return _to_admin_out(cert)
+    return _to_admin_out(cert, {user["id"]: user}, {course["id"]: course})

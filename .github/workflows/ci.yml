@@ -21,8 +21,8 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest
         env:
-          DATABASE_URL: "sqlite:///./ci.db"
-          SECRET_KEY: "ci-only-secret-not-for-production"
+          # Tests use the in-memory store + fake Firebase Auth; no credentials needed.
+          DATA_BACKEND: memory
 
   mobile:
     name: Mobile (analyze + test)

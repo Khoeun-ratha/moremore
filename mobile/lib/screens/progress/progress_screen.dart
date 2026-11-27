@@ -9,6 +9,7 @@ import '../../models/progress.dart';
 import '../../state/learning_events.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/skeleton.dart';
 
 class ProgressScreen extends StatefulWidget {
   const ProgressScreen({super.key});
@@ -21,6 +22,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
   OverallProgress? _progress;
   bool _loading = true;
   String? _error;
+  bool _showNotStarted = false;
 
   late final LearningEvents _events;
 
@@ -81,7 +83,18 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   Widget _buildBody() {
     final tr = context.tr;
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return const SkeletonList(
+        children: [
+          SkeletonCard(height: 132, child: SizedBox.expand()),
+          SizedBox(height: 14),
+          ProgressCardSkeleton(),
+          ProgressCardSkeleton(),
+          ProgressCardSkeleton(),
+          ProgressCardSkeleton(),
+        ],
+      );
+    }
     if (_error != null) return ErrorView(message: _error!, onRetry: _load);
 
     final progress = _progress!;
@@ -109,31 +122,133 @@ class _ProgressScreenState extends State<ProgressScreen> {
       );
     }
 
+    // Same definitions as the Home stats: a course counts as started once any
+    // lesson in it is complete. The API lists every course, so the untouched
+    // ones are tucked away instead of burying the ones being learned.
+    final inProgress =
+        progress.courses
+            .where((c) => c.percentage > 0 && c.percentage < 100)
+            .toList()
+          ..sort((a, b) => b.percentage.compareTo(a.percentage));
+    final completed = progress.courses
+        .where((c) => c.percentage >= 100)
+        .toList();
+    final notStarted = progress.courses
+        .where((c) => c.percentage <= 0)
+        .toList();
+    final nothingStarted = inProgress.isEmpty && completed.isEmpty;
+    final showNotStarted = _showNotStarted || nothingStarted;
+
     return RefreshIndicator(
       onRefresh: () => _load(silent: true),
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _buildOverallCard(progress),
-          const SizedBox(height: 24),
+          _buildOverallCard(progress, inProgress.length, completed.length),
+          if (nothingStarted) ...[
+            const SizedBox(height: 16),
+            Text(
+              tr('nothingStartedYet'),
+              style: const TextStyle(
+                fontSize: 13.5,
+                height: 1.4,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+          if (inProgress.isNotEmpty) ...[
+            _sectionHeader(
+              tr('progressInProgress'),
+              inProgress.length,
+              AppColors.primary,
+            ),
+            ...inProgress.map(_buildCourseCard),
+          ],
+          if (completed.isNotEmpty) ...[
+            _sectionHeader(
+              tr('progressCompleted'),
+              completed.length,
+              AppColors.success,
+            ),
+            ...completed.map(_buildCourseCard),
+          ],
+          if (notStarted.isNotEmpty) ...[
+            _sectionHeader(
+              tr('progressNotStarted'),
+              notStarted.length,
+              AppColors.textMuted,
+            ),
+            if (showNotStarted) ...notStarted.map(_buildCourseCard),
+            if (!nothingStarted)
+              TextButton.icon(
+                onPressed: () =>
+                    setState(() => _showNotStarted = !_showNotStarted),
+                icon: Icon(
+                  _showNotStarted
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                ),
+                label: Text(
+                  _showNotStarted
+                      ? tr('hideNotStarted')
+                      : tr('showNotStarted', {'count': notStarted.length}),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionHeader(String title, int count, Color color) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 24, 2, 10),
+      child: Row(
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 8),
           Text(
-            tr('byCourse'),
+            title,
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 10),
-          ...progress.courses.map((course) => _buildCourseCard(course)),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: color == AppColors.textMuted
+                    ? AppColors.textSecondary
+                    : color,
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildOverallCard(OverallProgress progress) {
+  Widget _buildOverallCard(
+    OverallProgress progress,
+    int startedCount,
+    int completedCount,
+  ) {
     final tr = context.tr;
-    final percentage = (progress.overallPercentage / 100)
+    final percentage = (progress.enrolledPercentage / 100)
         .clamp(0, 1)
         .toDouble();
     return Container(
@@ -160,32 +275,35 @@ class _ProgressScreenState extends State<ProgressScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tr('overallProgressLabel'),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr('overallProgressLabel'),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    context.trPlural(
-                      'coursesEnrolledCount',
-                      progress.courses.length,
+                    const SizedBox(height: 4),
+                    Text(
+                      tr('progressSummary', {
+                        'started': startedCount,
+                        'completed': completedCount,
+                      }),
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: Colors.white70,
+                      ),
                     ),
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: Colors.white70,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 12),
               Text(
-                '${progress.overallPercentage.toStringAsFixed(0)}%',
+                '${progress.enrolledPercentage.toStringAsFixed(0)}%',
                 style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,

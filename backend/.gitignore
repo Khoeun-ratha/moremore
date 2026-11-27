@@ -14,3 +14,10 @@ media/images/*
 *.egg-info/
 .venv/
 venv/
+
+# Firebase service-account keys are credentials - never commit them.
+firebase-service-account*.json
+*-firebase-adminsdk-*.json
+
+# Local env backups
+.env*.bak

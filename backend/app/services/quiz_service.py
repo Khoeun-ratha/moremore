@@ -1,129 +1,112 @@
-from sqlalchemy.orm import Session, selectinload
-
 from app.core.exceptions import AppError
-from app.models.quiz import Question, Quiz, QuizAttempt, QuizAttemptAnswer
+from app.db.store import Store, utcnow
+from app.models import QUIZ_ATTEMPTS
 from app.schemas.quiz import AnswerResult, QuizResult, QuizSubmission
+from app.services.catalog_service import correct_choice_id, get_lesson, get_quiz, sorted_questions
 from app.services.progress_service import ensure_lesson_unlocked, mark_lesson_complete
 
 
-def get_quiz_with_questions(db: Session, quiz_id: int) -> Quiz:
-    quiz = (
-        db.query(Quiz)
-        .options(selectinload(Quiz.questions).selectinload(Question.choices))
-        .filter(Quiz.id == quiz_id)
-        .first()
-    )
-    if quiz is None:
-        raise AppError(404, "Quiz not found")
-    return quiz
-
-
-def submit_quiz(db: Session, user_id: int, quiz_id: int, submission: QuizSubmission) -> QuizResult:
-    quiz = get_quiz_with_questions(db, quiz_id)
-
-    if not quiz.questions:
-        raise AppError(400, "Quiz has no questions")
-    ensure_lesson_unlocked(db, user_id=user_id, lesson=quiz.lesson)
-
-    answers_by_question = {a.question_id: a.choice_id for a in submission.answers}
-
+def grade(questions: list[dict], answers_by_question: dict[int, int]) -> tuple[list[AnswerResult], int]:
     results: list[AnswerResult] = []
     score = 0
+    for question in questions:
+        correct = correct_choice_id(question)
+        if correct is None:
+            raise AppError(500, f"Question {question['id']} has no correct choice configured")
 
-    for question in quiz.questions:
-        correct_choice = next((c for c in question.choices if c.is_correct), None)
-        if correct_choice is None:
-            raise AppError(500, f"Question {question.id} has no correct choice configured")
+        selected = answers_by_question.get(question["id"])
+        if selected is not None and selected not in {c["id"] for c in question["choices"]}:
+            raise AppError(400, f"Choice {selected} does not belong to question {question['id']}")
 
-        selected_choice_id = answers_by_question.get(question.id)
-        valid_choice_ids = {c.id for c in question.choices}
-        if selected_choice_id is not None and selected_choice_id not in valid_choice_ids:
-            raise AppError(400, f"Choice {selected_choice_id} does not belong to question {question.id}")
-
-        is_correct = selected_choice_id == correct_choice.id
-        if is_correct:
-            score += 1
-
+        is_correct = selected == correct
+        score += is_correct
         results.append(
             AnswerResult(
-                question_id=question.id,
-                selected_choice_id=selected_choice_id,
-                correct_choice_id=correct_choice.id,
-                is_correct=is_correct,
+                question_id=question["id"], selected_choice_id=selected, correct_choice_id=correct, is_correct=is_correct
             )
         )
+    return results, score
 
-    total = len(quiz.questions)
+
+def submit_quiz(db: Store, user_id: int, quiz_id: int, submission: QuizSubmission) -> QuizResult:
+    quiz = get_quiz(db, quiz_id)
+    questions = sorted_questions(quiz)
+    if not questions:
+        raise AppError(400, "Quiz has no questions")
+    lesson = get_lesson(db, quiz["lesson_id"])
+    ensure_lesson_unlocked(db, user_id=user_id, lesson=lesson)
+
+    results, score = grade(questions, {a.question_id: a.choice_id for a in submission.answers})
+    total = len(questions)
     percentage = round((score / total) * 100, 2)
-    passed = percentage >= quiz.passing_score
+    passed = percentage >= quiz["passing_score"]
 
-    attempt = QuizAttempt(user_id=user_id, quiz_id=quiz.id, score=score, total=total, passed=passed)
-    db.add(attempt)
-    db.flush()
-
-    for result in results:
-        db.add(
-            QuizAttemptAnswer(
-                attempt_id=attempt.id,
-                question_id=result.question_id,
-                selected_choice_id=result.selected_choice_id,
-                is_correct=result.is_correct,
-            )
-        )
-
-    db.commit()
-    db.refresh(attempt)
+    attempt_id = db.next_id(QUIZ_ATTEMPTS)
+    submitted_at = utcnow()
+    db.create(
+        QUIZ_ATTEMPTS,
+        attempt_id,
+        {
+            "id": attempt_id,
+            "user_id": user_id,
+            "quiz_id": quiz_id,
+            "score": score,
+            "total": total,
+            "passed": passed,
+            "submitted_at": submitted_at,
+            "answers": [
+                {"question_id": r.question_id, "selected_choice_id": r.selected_choice_id, "is_correct": r.is_correct}
+                for r in results
+            ],
+        },
+    )
 
     if passed:
-        mark_lesson_complete(db, user_id=user_id, lesson_id=quiz.lesson_id)
+        mark_lesson_complete(db, user_id=user_id, lesson=lesson)
 
     return QuizResult(
-        attempt_id=attempt.id,
+        attempt_id=attempt_id,
         score=score,
         total=total,
         percentage=percentage,
         passed=passed,
-        submitted_at=attempt.submitted_at,
+        submitted_at=submitted_at,
         answers=results,
     )
 
 
-def get_attempt_detail(db: Session, user_id: int, attempt_id: int) -> QuizResult:
-    attempt = (
-        db.query(QuizAttempt)
-        .options(selectinload(QuizAttempt.answers))
-        .filter(QuizAttempt.id == attempt_id)
-        .first()
-    )
-    if attempt is None or attempt.user_id != user_id:
+def list_attempts(db: Store, user_id: int, quiz_id: int) -> list[dict]:
+    attempts = db.where(QUIZ_ATTEMPTS, user_id=user_id, quiz_id=quiz_id)
+    return sorted(attempts, key=lambda a: (a["submitted_at"], a["id"]), reverse=True)
+
+
+def get_attempt_detail(db: Store, user_id: int, attempt_id: int) -> QuizResult:
+    attempt = db.get(QUIZ_ATTEMPTS, attempt_id)
+    if attempt is None or attempt["user_id"] != user_id:
         raise AppError(404, "Quiz attempt not found")
 
-    quiz = get_quiz_with_questions(db, attempt.quiz_id)
-    correct_choice_by_question = {
-        question.id: correct.id
-        for question in quiz.questions
-        if (correct := next((c for c in question.choices if c.is_correct), None)) is not None
+    quiz = get_quiz(db, attempt["quiz_id"])
+    correct_by_question = {
+        q["id"]: correct for q in quiz.get("questions", []) if (correct := correct_choice_id(q)) is not None
     }
-
     # Answers to questions an admin has since replaced are gone; show what remains rather
     # than failing to open the attempt at all.
     answers = [
         AnswerResult(
-            question_id=a.question_id,
-            selected_choice_id=a.selected_choice_id,
-            correct_choice_id=correct_choice_by_question[a.question_id],
-            is_correct=a.is_correct,
+            question_id=a["question_id"],
+            selected_choice_id=a["selected_choice_id"],
+            correct_choice_id=correct_by_question[a["question_id"]],
+            is_correct=a["is_correct"],
         )
-        for a in attempt.answers
-        if a.question_id in correct_choice_by_question
+        for a in attempt.get("answers", [])
+        if a["question_id"] in correct_by_question
     ]
-
     return QuizResult(
-        attempt_id=attempt.id,
-        score=attempt.score,
-        total=attempt.total,
-        percentage=round((attempt.score / attempt.total) * 100, 2),
-        passed=attempt.passed,
-        submitted_at=attempt.submitted_at,
+        attempt_id=attempt["id"],
+        score=attempt["score"],
+        total=attempt["total"],
+        percentage=round((attempt["score"] / attempt["total"]) * 100, 2),
+        passed=attempt["passed"],
+        submitted_at=attempt["submitted_at"],
         answers=answers,
     )

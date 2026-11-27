@@ -1,10 +1,11 @@
 # Learning Platform
 
-A learning platform with three parts: a FastAPI backend, a Vue admin panel, and a Flutter mobile
-app. See [`PROCESS_FLOW.md`](PROCESS_FLOW.md) for how the system works end to end.
+A learning platform with three parts: a FastAPI backend on Firebase (Firestore + Firebase Auth +
+Cloud Storage, project `more-more-a4ee3`), a Vue admin panel, and a Flutter mobile app. See [`PROCESS_FLOW.md`](PROCESS_FLOW.md) for how the system works end to end.
 
 ```
-backend/   FastAPI service — the API everything else talks to
+backend/   FastAPI service on Firebase — the API everything else talks to
+firebase/  Firestore / Storage security rules (deploy with `firebase deploy --only firestore:rules,storage`)
 admin/     Vue 3 admin panel (web) — manage courses, lessons, quizzes, users
 mobile/    Flutter app — the learner-facing mobile experience
 ```
@@ -23,7 +24,6 @@ cd backend
 python -m venv .venv
 source .venv/Scripts/activate
 pip install -r requirements.txt
-alembic upgrade head
 uvicorn app.main:app --reload --host 0.0.0.0
 ```
 
@@ -34,16 +34,17 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-alembic upgrade head
 uvicorn app.main:app --reload --host 0.0.0.0
 ```
 
-Serves the API at http://localhost:8000 (Swagger UI at `/docs`). Uses the existing `backend/.env`.
+Serves the API at http://localhost:8000 (Swagger UI at `/docs`). Needs Firebase credentials in
+`backend/.env`. See [backend/README.md](backend/README.md#firebase-setup-once) for the one-time setup,
+or run with `DATA_BACKEND=memory` for a credential-free throwaway instance.
 `--host 0.0.0.0` is what lets a physical phone on the same Wi-Fi reach it — with the uvicorn default
 (`127.0.0.1`) only this machine can connect, so the mobile app's login/register would fail with a
 connection error even though the backend is running fine.
 
-Or with Docker (also starts MySQL and Adminer):
+Or with Docker:
 
 ```bash
 cd backend
@@ -90,7 +91,7 @@ Full details: [`mobile/README.md`](mobile/README.md).
 
 ## Notes
 
-- There's no self-serve admin signup — promote a user to `role=admin` directly in the database, or
-  via `PATCH /api/v1/users/{id}` as an existing admin.
+- There's no self-serve admin signup. Create the first super admin with
+  `python backend/create_admin.py`, then promote others via the admin panel's Users page.
 - The mobile app and admin panel are independent frontends against the same backend; either can run
   without the other, as long as the backend is up.

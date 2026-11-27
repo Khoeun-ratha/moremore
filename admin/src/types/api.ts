@@ -1,18 +1,14 @@
 export type UserRole = 'user' | 'admin' | 'super_admin'
 
 export interface User {
-  id: number
+  id: string
   email: string
   full_name: string
+  phone: string | null
+  avatar_url: string | null
   role: UserRole
   is_active: boolean
   created_at: string
-}
-
-export interface TokenPair {
-  access_token: string
-  refresh_token: string
-  token_type: string
 }
 
 export interface Page<T> {
@@ -29,7 +25,7 @@ export interface Course {
   category: string
   level: string
   cover_image_url: string | null
-  created_by: number
+  created_by: string
   created_at: string
   updated_at: string
 }
@@ -121,10 +117,10 @@ export interface OverallProgress {
 }
 
 export interface Certificate {
-  id: number
+  id: string
   course_id: number
   course_title: string
-  user_id: number
+  user_id: string
   user_full_name: string
   user_email: string
   certificate_number: string
@@ -142,20 +138,20 @@ export type FeedbackType = 'feedback' | 'lesson_suggestion'
 export type FeedbackStatus = 'new' | 'reviewed' | 'dismissed'
 
 export interface Feedback {
-  id: number
+  id: string
   type: FeedbackType
   subject: string
   message: string
   status: FeedbackStatus
   created_at: string
-  user_id: number
+  user_id: string
   user_full_name: string
   user_email: string
 }
 
 export interface GameAttemptAdmin {
-  id: number
-  user_id: number
+  id: string
+  user_id: string
   user_full_name: string
   user_email: string
   course_id: number | null
@@ -168,7 +164,7 @@ export interface GameAttemptAdmin {
 
 export interface LeaderboardEntry {
   rank: number
-  user_id: number
+  user_id: string
   full_name: string
   score: number
   total: number
@@ -176,7 +172,3 @@ export interface LeaderboardEntry {
   achieved_at: string
 }
 
-export interface ApiErrorBody {
-  error?: string
-  detail?: unknown
-}

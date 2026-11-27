@@ -9,6 +9,7 @@ import '../../l10n/l10n_extension.dart';
 import '../../models/certificate.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/skeleton.dart';
 
 class MyCertificatesScreen extends StatefulWidget {
   const MyCertificatesScreen({super.key});
@@ -58,7 +59,15 @@ class _MyCertificatesScreenState extends State<MyCertificatesScreen> {
 
   Widget _buildBody() {
     final tr = context.tr;
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return const SkeletonList(
+        children: [
+          SkeletonCard(height: 110, child: SizedBox.expand()),
+          SkeletonCard(height: 110, child: SizedBox.expand()),
+          SkeletonCard(height: 110, child: SizedBox.expand()),
+        ],
+      );
+    }
     if (_error != null) return ErrorView(message: _error!, onRetry: _load);
 
     final certificates = _certificates!;

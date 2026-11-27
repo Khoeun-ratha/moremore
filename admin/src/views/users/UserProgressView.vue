@@ -5,7 +5,7 @@ import { ArrowLeft, Medal } from '@element-plus/icons-vue'
 import { getUser, getUserProgress } from '../../api/users'
 import type { OverallProgress, User } from '../../types/api'
 
-const props = defineProps<{ userId: number }>()
+const props = defineProps<{ userId: string }>()
 const router = useRouter()
 
 const user = ref<User | null>(null)

@@ -160,6 +160,7 @@
   "incorrectFeedback": "មិនត្រឹមត្រូវទេ — ចម្លើយត្រឹមត្រូវត្រូវបានបន្លិច",
 
   "gameHubTitle": "ល្បែង",
+  "gamePlay": "លេង",
   "bestScoreLabel": "ពិន្ទុល្អបំផុត",
   "yourRankLabel": "ចំណាត់ថ្នាក់របស់អ្នក",
   "runsPlayedLabel": "ចំនួនដងលេង",
@@ -277,5 +278,15 @@
   "leaveQuizMessage": "ចម្លើយដែលអ្នកបានឆ្លើយរួច នឹងត្រូវបាត់បង់។",
   "stay": "នៅបន្ត",
   "leave": "ចាកចេញ",
-  "couldNotLoadMore": "មិនអាចផ្ទុកបន្ថែមបានទេ។ ចុចដើម្បីព្យាយាមម្ដងទៀត។"
+  "couldNotLoadMore": "មិនអាចផ្ទុកបន្ថែមបានទេ។ ចុចដើម្បីព្យាយាមម្ដងទៀត។",
+
+  "serverWaking": "កំពុងដាស់ម៉ាស៊ីនមេ — ការផ្ទុកលើកដំបូងអាចចំណាយពេលរហូតដល់មួយនាទី។",
+  "allCategories": "ទាំងអស់",
+  "progressInProgress": "កំពុងរៀន",
+  "progressCompleted": "បានបញ្ចប់",
+  "progressNotStarted": "មិនទាន់ចាប់ផ្តើម",
+  "progressSummary": "កំពុងរៀន {started} · បានបញ្ចប់ {completed}",
+  "showNotStarted": "បង្ហាញវគ្គសិក្សាមិនទាន់ចាប់ផ្តើម {count}",
+  "hideNotStarted": "លាក់វគ្គសិក្សាមិនទាន់ចាប់ផ្តើម",
+  "nothingStartedYet": "អ្នកមិនទាន់ចាប់ផ្តើមវគ្គសិក្សាណាមួយនៅឡើយទេ — ជ្រើសរើសមួយខាងក្រោមដើម្បីចាប់ផ្តើម។"
 }

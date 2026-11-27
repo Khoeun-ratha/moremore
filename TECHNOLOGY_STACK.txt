@@ -4,15 +4,15 @@ Learning Platform - Technology Stack
 BACKEND (backend/) - Python, FastAPI
 -------------------------------------
 - Framework: FastAPI 0.115, served by Uvicorn (ASGI)
-- Database: MySQL 8.0, via SQLAlchemy 2.0 (ORM) + PyMySQL driver
-- Migrations: Alembic
+- Database: Cloud Firestore (Firebase project more-more-a4ee3), via firebase-admin
 - Validation/schemas: Pydantic 2.10 + pydantic-settings
-- Auth: python-jose (JWT), passlib + bcrypt (password hashing)
+- Auth: Firebase Authentication (passwords, ID tokens) + backend-issued rotating refresh tokens
+- File storage: Cloud Storage for Firebase (Cloudinary fallback)
 - File uploads: python-multipart
 - Rate limiting: SlowAPI
 - Email validation: email-validator
-- Testing: pytest + httpx (test client)
-- Containerization: Docker + docker-compose (MySQL, backend, Adminer for DB inspection)
+- Testing: pytest + httpx (in-memory store, or the Firebase Auth/Firestore emulators)
+- Containerization: Docker + docker-compose
 
 ADMIN PANEL (admin/) - Web, TypeScript/Vue
 -------------------------------------------
@@ -41,4 +41,4 @@ CROSS-CUTTING
 - Architecture: 3-tier - FastAPI REST API backend, Vue admin panel, Flutter mobile client,
   all talking to the same /api/v1 backend
 - i18n: English + Khmer (km) across mobile
-- Auth model: JWT access/refresh tokens, role-based (user / admin / super_admin)
+- Auth model: Firebase ID token (access) + rotating refresh token, role-based (user / admin / super_admin)

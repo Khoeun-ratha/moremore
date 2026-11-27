@@ -1,38 +1,65 @@
-from pathlib import Path
+import os
 
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session, sessionmaker
+# Must be set before app.core.config is imported anywhere. By default tests run
+# against the in-memory document store and a fake Firebase Auth. With the
+# Firebase emulators running (`firebase emulators:start --only auth,firestore
+# --project demo-moremore`), set USE_FIREBASE_EMULATORS=1 to run the very same
+# suite against real Firestore + Firebase Auth behaviour. Never the live project.
+USE_EMULATORS = os.environ.get("USE_FIREBASE_EMULATORS") == "1"
+EMULATOR_PROJECT = "demo-moremore"
+if USE_EMULATORS:
+    os.environ.setdefault("FIRESTORE_EMULATOR_HOST", "127.0.0.1:8085")
+    os.environ.setdefault("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9099")
+    os.environ["FIREBASE_PROJECT_ID"] = EMULATOR_PROJECT
+    os.environ["DATA_BACKEND"] = "firestore"
+else:
+    os.environ["DATA_BACKEND"] = "memory"
+os.environ["FIREBASE_STORAGE_BUCKET"] = ""
 
-from app.core.config import settings
-from app.core.limiter import limiter
-from app.db.session import get_db, make_engine
-from app.models import Base
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 
-TEST_DB_PATH = Path(__file__).resolve().parent.parent / "test.db"
+import httpx  # noqa: E402
+
+from app.core.auth_provider import FakeAuthProvider, FirebaseAuthProvider, set_auth_provider  # noqa: E402
+from app.core.config import settings  # noqa: E402
+from app.core.limiter import limiter  # noqa: E402
+from app.db.store import FirestoreStore, MemoryStore, set_store  # noqa: E402
+from app.models import USERS  # noqa: E402
+
+_store = FirestoreStore() if USE_EMULATORS else MemoryStore()
+_auth = FirebaseAuthProvider() if USE_EMULATORS else FakeAuthProvider()
+set_store(_store)
+set_auth_provider(_auth)
 
 
-@pytest.fixture(scope="session")
+def _reset_backends() -> None:
+    if USE_EMULATORS:
+        fs, au = os.environ["FIRESTORE_EMULATOR_HOST"], os.environ["FIREBASE_AUTH_EMULATOR_HOST"]
+        httpx.delete(f"http://{fs}/emulator/v1/projects/{EMULATOR_PROJECT}/databases/(default)/documents")
+        httpx.delete(f"http://{au}/emulator/v1/projects/{EMULATOR_PROJECT}/accounts")
+    else:
+        _store.reset()
+        _auth.reset()
+
+
+@pytest.fixture
+def store():
+    return _store
+
+
+@pytest.fixture
 def engine():
-    if TEST_DB_PATH.exists():
-        TEST_DB_PATH.unlink()
-
-    test_url = settings.TEST_DATABASE_URL or f"sqlite:///{TEST_DB_PATH}"
-    eng = make_engine(test_url)
-    Base.metadata.create_all(bind=eng)
-    yield eng
-    Base.metadata.drop_all(bind=eng)
-    eng.dispose()
-    if TEST_DB_PATH.exists():
-        TEST_DB_PATH.unlink()
+    """Old name kept so tests that only need "the database" keep reading naturally."""
+    return _store
 
 
 @pytest.fixture(autouse=True)
-def _clean_tables(engine):
+def _clean_store():
+    if USE_EMULATORS:
+        _reset_backends()
     yield
-    with engine.begin() as conn:
-        for table in reversed(Base.metadata.sorted_tables):
-            conn.execute(table.delete())
+    _reset_backends()
 
 
 @pytest.fixture(autouse=True)
@@ -53,32 +80,11 @@ def _isolate_media_root(tmp_path_factory):
 
 
 @pytest.fixture
-def db_session(engine) -> Session:
-    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-    session = TestingSessionLocal()
-    try:
-        yield session
-    finally:
-        session.close()
-
-
-@pytest.fixture
-def client(engine):
+def client():
     from app.main import app
 
-    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-    def override_get_db():
-        db = TestingSessionLocal()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client
-    app.dependency_overrides.clear()
 
 
 def _phone_for(email: str) -> str:
@@ -104,33 +110,24 @@ def user_headers(client):
     return _register_and_login(client, "user@example.com")
 
 
-def _become(client, engine, email: str, role: "UserRole"):
-    from app.models.user import User
-
-    with engine.begin() as conn:
-        conn.execute(User.__table__.update().where(User.__table__.c.email == email).values(role=role))
-
-    # the access token embeds the role at issue time, so log in again to get an
-    # access token reflecting the new role.
-    resp = client.post(
-        "/api/v1/auth/login",
-        data={"username": email, "password": "Password123!"},
-    )
-    tokens = resp.json()
-    return {"Authorization": f"Bearer {tokens['access_token']}"}
+def _become(client, email: str, role):
+    user = _store.where(USERS, email=email)[0]
+    _store.update(USERS, user["id"], {"role": role.value})
+    resp = client.post("/api/v1/auth/login", data={"username": email, "password": "Password123!"})
+    return {"Authorization": f"Bearer {resp.json()['access_token']}"}
 
 
 @pytest.fixture
-def admin_headers(client, db_session, engine):
+def admin_headers(client):
     from app.models.user import UserRole
 
     _register_and_login(client, "admin@example.com")
-    return _become(client, engine, "admin@example.com", UserRole.admin)
+    return _become(client, "admin@example.com", UserRole.admin)
 
 
 @pytest.fixture
-def super_admin_headers(client, db_session, engine):
+def super_admin_headers(client):
     from app.models.user import UserRole
 
     _register_and_login(client, "superadmin@example.com")
-    return _become(client, engine, "superadmin@example.com", UserRole.super_admin)
+    return _become(client, "superadmin@example.com", UserRole.super_admin)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { Delete, Edit, Plus, Search } from '@element-plus/icons-vue'
 import { createCourse, deleteCourse, listCourses, updateCourse, type CourseInput } from '../../api/courses'
@@ -10,6 +10,7 @@ import { mediaUrl } from '../../utils/media'
 import { extractErrorMessage } from '../../utils/errorMessage'
 
 const router = useRouter()
+const route = useRoute()
 
 const courses = ref<Course[]>([])
 const total = ref(0)
@@ -51,7 +52,14 @@ async function load() {
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  load()
+  // The dashboard's "New course" shortcut lands here with ?create=1.
+  if (route.query.create) {
+    router.replace({ query: {} })
+    openCreateDialog()
+  }
+})
 
 function openCreateDialog() {
   editingCourse.value = null

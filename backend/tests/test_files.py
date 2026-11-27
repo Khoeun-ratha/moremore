@@ -36,14 +36,15 @@ def test_upload_rejects_oversized_file(client, admin_headers, monkeypatch):
 
 
 def test_upload_image_succeeds(client, admin_headers, monkeypatch):
-    """Files are stored on Cloudinary (persistent, unlike Render's disk) —
+    """Uploads go to Firebase Storage (or Cloudinary when no bucket is set) —
     the real network call is mocked so tests don't depend on live credentials."""
     import app.services.file_service as file_service_module
 
+    monkeypatch.setattr(file_service_module.settings, "FIREBASE_STORAGE_BUCKET", "demo.firebasestorage.app")
     monkeypatch.setattr(
-        file_service_module.cloudinary.uploader,
-        "upload_large",
-        lambda buffer, **kwargs: {"secure_url": "https://res.cloudinary.com/demo/image/upload/fake.png"},
+        file_service_module,
+        "upload_to_firebase",
+        lambda buffer, kind, extension: f"https://firebasestorage.googleapis.com/v0/b/demo/o/fake{extension}",
     )
 
     resp = client.post(
@@ -56,7 +57,7 @@ def test_upload_image_succeeds(client, admin_headers, monkeypatch):
     body = resp.json()
     assert body["kind"] == "image"
     assert body["size_bytes"] == len(b"fake-image-bytes")
-    assert body["url"] == "https://res.cloudinary.com/demo/image/upload/fake.png"
+    assert body["url"] == "https://firebasestorage.googleapis.com/v0/b/demo/o/fake.png"
 
 
 def test_upload_video_uses_video_resource_type(client, admin_headers, monkeypatch):
@@ -69,6 +70,7 @@ def test_upload_video_uses_video_resource_type(client, admin_headers, monkeypatc
         return {"secure_url": "https://res.cloudinary.com/demo/video/upload/fake.mp4"}
 
     monkeypatch.setattr(file_service_module.cloudinary.uploader, "upload_large", fake_upload_large)
+    _fake_cloudinary_settings(monkeypatch, file_service_module)
 
     video_bytes = b"0123456789" * 100
     resp = client.post(
@@ -94,6 +96,7 @@ def test_upload_pdf_uses_raw_resource_type(client, admin_headers, monkeypatch):
         return {"secure_url": "https://res.cloudinary.com/demo/raw/upload/fake.pdf"}
 
     monkeypatch.setattr(file_service_module.cloudinary.uploader, "upload_large", fake_upload_large)
+    _fake_cloudinary_settings(monkeypatch, file_service_module)
 
     resp = client.post(
         "/api/v1/files/upload",
@@ -103,3 +106,24 @@ def test_upload_pdf_uses_raw_resource_type(client, admin_headers, monkeypatch):
     )
     assert resp.status_code == 200
     assert captured_kwargs["resource_type"] == "raw"
+
+
+def _fake_cloudinary_settings(monkeypatch, file_service_module):
+    for name in ("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"):
+        monkeypatch.setattr(file_service_module.settings, name, "test")
+
+
+def test_upload_without_any_storage_configured_returns_clear_error(client, admin_headers, monkeypatch):
+    import app.services.file_service as file_service_module
+
+    for name in ("FIREBASE_STORAGE_BUCKET", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"):
+        monkeypatch.setattr(file_service_module.settings, name, "")
+
+    resp = client.post(
+        "/api/v1/files/upload",
+        params={"kind": "image"},
+        files={"file": ("cover.png", io.BytesIO(b"fake"), "image/png")},
+        headers=admin_headers,
+    )
+    assert resp.status_code == 503
+    assert "not configured" in resp.json()["error"]

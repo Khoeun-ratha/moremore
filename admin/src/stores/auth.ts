@@ -1,128 +1,109 @@
 import { defineStore } from 'pinia'
-import axios from 'axios'
-import type { TokenPair, User } from '../types/api'
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { doc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
+import { AppError, auth, db } from '../firebase'
+import type { User } from '../types/api'
+import { toUser } from '../api/users'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
-
-// Bare axios instance with no interceptors — used only for login/register/refresh so those
-// calls can never recurse into the main client's 401-refresh interceptor.
-const bare = axios.create({ baseURL: API_BASE_URL })
-
-const STORAGE_KEY = 'admin_auth'
-
-interface StoredAuth {
-  accessToken: string
-  refreshToken: string
-}
-
-function loadStored(): StoredAuth | null {
-  const raw = localStorage.getItem(STORAGE_KEY)
-  if (!raw) return null
-  try {
-    return JSON.parse(raw) as StoredAuth
-  } catch {
-    return null
-  }
-}
+/** Resolves once Firebase has restored (or not) the persisted session after a page load. */
+const authReady = new Promise<void>((resolve) => {
+  const stop = onAuthStateChanged(auth, () => {
+    stop()
+    resolve()
+  })
+})
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    accessToken: loadStored()?.accessToken ?? null as string | null,
-    refreshToken: loadStored()?.refreshToken ?? null as string | null,
     user: null as User | null,
   }),
 
   getters: {
-    isAuthenticated: (state) => !!state.accessToken && !!state.user,
+    isAuthenticated: (state) => !!state.user,
     isAdmin: (state) => state.user?.role === 'admin' || state.user?.role === 'super_admin',
     isSuperAdmin: (state) => state.user?.role === 'super_admin',
   },
 
   actions: {
-    persist() {
-      if (this.accessToken && this.refreshToken) {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({ accessToken: this.accessToken, refreshToken: this.refreshToken }),
-        )
-      } else {
-        localStorage.removeItem(STORAGE_KEY)
-      }
-    },
-
     async login(email: string, password: string) {
-      const form = new URLSearchParams()
-      form.set('username', email)
-      form.set('password', password)
-      const { data } = await bare.post<TokenPair>('/auth/login', form, {
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      })
-      this.accessToken = data.access_token
-      this.refreshToken = data.refresh_token
-      this.persist()
-      await this.fetchCurrentUser()
-    },
-
-    async fetchCurrentUser() {
-      const { data } = await bare.get<User>('/auth/me', {
-        headers: { Authorization: `Bearer ${this.accessToken}` },
-      })
-      this.user = data
-    },
-
-    /** Called by the API client's 401 interceptor. Returns the new access token. */
-    async refresh(): Promise<string> {
-      if (!this.refreshToken) throw new Error('No refresh token available')
-      const { data } = await bare.post<TokenPair>('/auth/refresh', {
-        refresh_token: this.refreshToken,
-      })
-      this.accessToken = data.access_token
-      this.refreshToken = data.refresh_token
-      this.persist()
-      return data.access_token
-    },
-
-    async logout() {
-      const token = this.refreshToken
-      this.accessToken = null
-      this.refreshToken = null
-      this.user = null
-      this.persist()
-      if (token) {
-        try {
-          await bare.post('/auth/logout', { refresh_token: token })
-        } catch {
-          // best-effort; token is already cleared client-side
+      try {
+        await signInWithEmailAndPassword(auth, email.trim(), password)
+      } catch (err) {
+        const code = (err as { code?: string }).code ?? ''
+        if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(code)) {
+          throw new AppError(401, 'Incorrect email or password')
         }
+        if (code === 'auth/too-many-requests') throw new AppError(429, 'Too many attempts. Please try again later')
+        if (code === 'auth/user-disabled') throw new AppError(403, 'Account is disabled')
+        throw err
+      }
+      await this.fetchCurrentUser()
+      if (!this.user) await this.claimSuperAdmin()
+      if (!this.user) {
+        await this.logout()
+        throw new AppError(401, 'This account no longer exists')
+      }
+      if (!this.user.is_active) {
+        await this.logout()
+        throw new AppError(403, 'Account is disabled')
       }
     },
 
     /**
-     * Restore the current-user profile from a persisted token on app startup. Access tokens
-     * only live 45 minutes, so an expired one is refreshed first rather than treated as a
-     * logout — otherwise any page reload after a coffee break bounces the admin to /login.
+     * First login of a super admin whose sign-in account was added in the Firebase
+     * console: creates the profile. The security rules only allow this while a
+     * one-time claim for exactly this email is switched on, so for anyone else it
+     * is simply denied (and they get "account no longer exists").
      */
-    async restoreSession() {
-      if (!this.accessToken) return
+    async claimSuperAdmin() {
+      const current = auth.currentUser
+      if (!current?.email) return
+      const phoneKey = `admin-${current.uid.slice(0, 8)}`
+      const batch = writeBatch(db)
+      batch.set(doc(db, 'phones', phoneKey), { uid: current.uid, email: current.email })
+      batch.set(doc(db, 'users', current.uid), {
+        id: current.uid,
+        email: current.email,
+        phone: phoneKey,
+        full_name: 'Super Admin',
+        role: 'super_admin',
+        is_active: true,
+        gender: null,
+        avatar_url: null,
+        created_at: serverTimestamp(),
+      })
       try {
-        await this.fetchCurrentUser()
-        return
-      } catch (err) {
-        if (axios.isAxiosError(err) && !err.response) {
-          // Server unreachable: leave the stored session alone so a reload once it's back
-          // restores it; the router sends this visit to /login since there's no profile.
-          return
-        }
-        if (!axios.isAxiosError(err) || err.response?.status !== 401) {
-          await this.logout()
-          return
-        }
-      }
-      try {
-        await this.refresh()
+        await batch.commit()
         await this.fetchCurrentUser()
       } catch {
-        await this.logout()
+        // Not allowed to claim — the caller reports the account as missing.
+      }
+    },
+
+    async fetchCurrentUser() {
+      const uid = auth.currentUser?.uid
+      if (!uid) {
+        this.user = null
+        return
+      }
+      const snap = await getDoc(doc(db, 'users', uid))
+      this.user = snap.exists() ? toUser(snap.data()) : null
+    },
+
+    async logout() {
+      this.user = null
+      await signOut(auth)
+    },
+
+    /** Restores the profile for a session Firebase kept from a previous visit. */
+    async restoreSession() {
+      await authReady
+      try {
+        await this.fetchCurrentUser()
+        if (this.user && !this.user.is_active) await this.logout()
+      } catch {
+        // Offline or rules denied (deactivated): treat as signed out.
+        this.user = null
       }
     },
   },

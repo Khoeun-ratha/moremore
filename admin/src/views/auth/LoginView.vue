@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Lock, Message } from '@element-plus/icons-vue'
 import { useAuthStore } from '../../stores/auth'
+import { extractErrorMessage } from '../../utils/errorMessage'
 
 const route = useRoute()
 const router = useRouter()
@@ -30,7 +31,7 @@ async function handleSubmit() {
     const redirect = (route.query.redirect as string) || '/'
     router.push(redirect)
   } catch (err) {
-    ElMessage.error('Invalid email or password.')
+    ElMessage.error(extractErrorMessage(err, 'Could not sign in. Please try again.'))
   } finally {
     loading.value = false
   }
@@ -92,11 +93,11 @@ async function handleSubmit() {
 .login-card {
   width: 100%;
   max-width: 400px;
-  background: var(--surface-glass-strong);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 24px;
-  box-shadow: var(--shadow-lg);
+  background: var(--grad-card);
+
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  box-shadow: none;
   padding: 40px 34px 30px;
   animation: card-in 0.6s var(--ease-out) both;
 }
@@ -111,9 +112,8 @@ async function handleSubmit() {
 .login-card__logo {
   width: 52px;
   height: 52px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--brand-400), var(--brand-700));
-  box-shadow: 0 10px 24px rgba(108, 76, 240, 0.4);
+  border-radius: 8px;
+  background: #0f62fe;
   animation: logo-float 4s ease-in-out infinite;
   color: #fff;
   font-weight: 700;

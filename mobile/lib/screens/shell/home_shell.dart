@@ -8,27 +8,19 @@ class HomeShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  // The bar shows 5 destinations, but only 4 are real IndexedStack branches
-  // (Game just pushes '/games' as a one-off flow, like starting a quiz) — so
-  // UI position and branch index diverge after the Game slot and need mapping.
-  static const _branchForUiIndex = {0: 0, 1: 1, 3: 2, 4: 3};
-  static const _uiIndexForBranch = {0: 0, 1: 1, 2: 3, 3: 4};
-
+  // Every destination (including Game) is a real IndexedStack branch, so the
+  // bar stays visible and each tab keeps its scroll position and state.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _uiIndexForBranch[navigationShell.currentIndex] ?? 0,
+        selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) {
-          if (index == 2) {
-            context.push('/games');
-            return;
-          }
-          final branchIndex = _branchForUiIndex[index]!;
           navigationShell.goBranch(
-            branchIndex,
-            initialLocation: branchIndex == navigationShell.currentIndex,
+            index,
+            // Re-tapping the current tab pops it back to its root screen.
+            initialLocation: index == navigationShell.currentIndex,
           );
         },
         destinations: [

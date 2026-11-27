@@ -190,6 +190,8 @@ def test_upload_avatar(client, user_headers, monkeypatch):
         "upload_large",
         lambda buffer, **kwargs: {"secure_url": "https://res.cloudinary.com/demo/image/upload/avatar.png"},
     )
+    for name in ("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"):
+        monkeypatch.setattr(file_service_module.settings, name, "test")
 
     # save_upload only checks extension + non-empty size, so real image bytes aren't required.
     fake_png_bytes = b"not-a-real-png-but-non-empty"

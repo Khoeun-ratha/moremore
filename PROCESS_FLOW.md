@@ -125,8 +125,8 @@ account from being able to compromise or lock out another.
 ## 3. Auth token lifecycle
 
 ```
-register → login ──▶ access_token (short-lived, ~45 min)
-                 └─▶ refresh_token (long-lived, ~14 days, hashed + stored in DB)
+register → login ──▶ access_token = Firebase ID token (1 hour; password checked by Firebase Auth)
+                 └─▶ refresh_token (opaque, ~14 days, hashed + stored in Firestore `sessions`)
 
 access_token expires ──▶ POST /auth/refresh {refresh_token}
                               │
@@ -137,7 +137,7 @@ access_token expires ──▶ POST /auth/refresh {refresh_token}
 logout ──▶ POST /auth/logout {refresh_token} → marks it revoked (can't be used again)
 
 forgot-password ──▶ POST /auth/forgot-password {email}
-                        → issues a short-lived (30 min), single-use reset code, hashed + stored in DB
+                        → issues a short-lived (30 min), single-use reset code, hashed + stored in Firestore
                         → emails it (or logs it server-side if SMTP isn't configured); always 204,
                           regardless of whether the email is registered — avoids leaking who has an account
 

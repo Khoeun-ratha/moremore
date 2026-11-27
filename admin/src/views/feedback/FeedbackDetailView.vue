@@ -6,7 +6,7 @@ import { ArrowLeft, Check, Close } from '@element-plus/icons-vue'
 import { getFeedback, updateFeedbackStatus } from '../../api/feedback'
 import type { Feedback, FeedbackStatus, FeedbackType } from '../../types/api'
 
-const props = defineProps<{ feedbackId: number }>()
+const props = defineProps<{ feedbackId: string }>()
 const router = useRouter()
 
 const feedback = ref<Feedback | null>(null)

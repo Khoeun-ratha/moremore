@@ -1,0 +1,157 @@
+rules_version = '2';
+
+// There is no backend server: the admin panel and the mobile app talk to
+// Firestore directly, so these rules are the only thing standing between a
+// signed-in account and the data. They mirror what the FastAPI backend enforced:
+//   * admins manage the catalog (courses, lessons, quizzes) and see everything;
+//   * only a super admin can manage admin accounts or change roles;
+//   * learners read the catalog and write only their own progress/attempts/etc.;
+//   * a deactivated (is_active == false) or deleted profile can do nothing.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- helpers ------------------------------------------------------------
+    function signedIn() { return request.auth != null; }
+    function profilePath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function me() { return get(profilePath(request.auth.uid)).data; }
+    function active() { return signedIn() && exists(profilePath(request.auth.uid)) && me().is_active == true; }
+    function isAdmin() { return active() && me().role in ['admin', 'super_admin']; }
+    function isSuper() { return active() && me().role == 'super_admin'; }
+    function incoming() { return request.resource.data; }
+    function changed() { return incoming().diff(resource.data).affectedKeys(); }
+    function ownsNew() { return active() && incoming().user_id == request.auth.uid; }
+    function ownsExisting() { return active() && resource.data.user_id == request.auth.uid; }
+    function nonBlank(s) { return s is string && s.trim().size() > 0; }
+    function courseExists(id) { return exists(/databases/$(database)/documents/courses/$(string(id))); }
+    function lessonExists(id) { return exists(/databases/$(database)/documents/lessons/$(string(id))); }
+    // One-time super-admin claim for an account created in the Firebase console.
+    // Keep '' (off). Set to that account's email only while it logs in the first time.
+    function adminClaimEmail() { return ''; }
+
+    // ---- accounts -----------------------------------------------------------
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      // Self-registration: always a plain, active learner, with the phone claimed
+      // in the same batch (phones/{phone} can only be created once => unique).
+      allow create: if signedIn() && request.auth.uid == uid
+        && incoming().keys().hasOnly(['id', 'email', 'phone', 'full_name', 'role', 'is_active', 'gender', 'avatar_url', 'created_at'])
+        && incoming().id == uid
+        && incoming().email == request.auth.token.email
+        && nonBlank(incoming().full_name)
+        && nonBlank(incoming().phone)
+        && getAfter(/databases/$(database)/documents/phones/$(incoming().phone)).data.uid == uid
+        && incoming().is_active == true
+        && (incoming().role == 'user'
+            || (incoming().role == 'super_admin' && adminClaimEmail() != ''
+                && request.auth.token.email == adminClaimEmail())
+            // One-time bootstrap of the very first super admin.
+            || (incoming().role == 'super_admin'
+                && !exists(/databases/$(database)/documents/config/bootstrap)
+                && getAfter(/databases/$(database)/documents/config/bootstrap).data.uid == uid));
+
+      allow update: if
+        // A learner edits their own profile, never role/status/identity.
+        (active() && request.auth.uid == uid
+          && changed().hasOnly(['full_name', 'phone', 'gender', 'avatar_url', 'email'])
+          && (!('email' in changed()) || incoming().email == request.auth.token.email)
+          && (!('phone' in changed())
+              || getAfter(/databases/$(database)/documents/phones/$(incoming().phone)).data.uid == uid))
+        // An admin manages plain users; only a super admin touches admins or roles.
+        || (isAdmin()
+          && changed().hasOnly(['full_name', 'is_active', 'role'])
+          && (resource.data.role == 'user' || isSuper())
+          && (!('role' in changed()) || (isSuper() && incoming().role in ['user', 'admin', 'super_admin']))
+          && request.auth.uid != uid);
+
+      allow delete: if isAdmin() && request.auth.uid != uid && (resource.data.role == 'user' || isSuper());
+    }
+
+    // phone -> {uid, email}: makes phones unique and lets people sign in with a phone number.
+    match /phones/{phone} {
+      allow get: if true;
+      allow create: if signedIn() && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email && incoming().keys().hasOnly(['uid', 'email']);
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    match /config/bootstrap {
+      allow get: if signedIn();
+      allow create: if signedIn() && incoming().uid == request.auth.uid
+        && getAfter(profilePath(request.auth.uid)).data.role == 'super_admin';
+    }
+
+    // ---- catalog (admins write, every active account reads) -----------------
+    match /courses/{id} {
+      allow read: if active();
+      allow create, update: if isAdmin() && nonBlank(incoming().title);
+      allow delete: if isAdmin();
+    }
+    match /lessons/{id} {
+      allow read: if active();
+      allow create, update: if isAdmin() && nonBlank(incoming().title) && courseExists(incoming().course_id);
+      allow delete: if isAdmin();
+    }
+    match /quizzes/{id} {
+      allow read: if active();
+      allow create, update: if isAdmin() && lessonExists(incoming().lesson_id)
+        && incoming().passing_score >= 0 && incoming().passing_score <= 100;
+      allow delete: if isAdmin();
+    }
+    match /_counters/{name} {
+      allow read, write: if isAdmin();
+    }
+
+    // ---- learner activity ---------------------------------------------------
+    match /lesson_progress/{key} {
+      allow read: if ownsExisting() || isAdmin();
+      allow create, update: if ownsNew()
+        && key == request.auth.uid + '_' + string(incoming().lesson_id)
+        && lessonExists(incoming().lesson_id) && incoming().completed == true;
+      allow delete: if isAdmin();
+    }
+    match /quiz_attempts/{id} {
+      allow read: if ownsExisting() || isAdmin();
+      allow create: if ownsNew() && incoming().score >= 0 && incoming().score <= incoming().total;
+      allow delete: if isAdmin();
+    }
+    match /certificates/{key} {
+      allow read: if ownsExisting() || isAdmin();
+      // One per learner per course (deterministic key, never updated).
+      allow create: if ownsNew() && key == request.auth.uid + '_' + string(incoming().course_id)
+        && courseExists(incoming().course_id);
+      allow delete: if isAdmin();
+    }
+    match /reviews/{key} {
+      allow read: if active();
+      allow create, update: if ownsNew() && key == string(incoming().course_id) + '_' + request.auth.uid
+        && incoming().rating is int && incoming().rating >= 1 && incoming().rating <= 5
+        && incoming().reviewer_name == me().full_name
+        && courseExists(incoming().course_id);
+      allow delete: if ownsExisting() || isAdmin();
+    }
+    match /feedback/{id} {
+      allow read: if ownsExisting() || isAdmin();
+      allow create: if ownsNew() && incoming().status == 'new'
+        && incoming().type in ['feedback', 'lesson_suggestion']
+        && nonBlank(incoming().subject) && nonBlank(incoming().message);
+      allow update: if isAdmin() && changed().hasOnly(['status'])
+        && incoming().status in ['new', 'reviewed', 'dismissed'];
+      allow delete: if isAdmin();
+    }
+    match /game_attempts/{id} {
+      // Readable by every active account: the leaderboard is public in the app.
+      allow read: if active();
+      allow create: if ownsNew() && incoming().total > 0
+        && incoming().score >= 0 && incoming().score <= incoming().total
+        && incoming().full_name == me().full_name;
+      allow delete: if isAdmin();
+    }
+
+    // Anything not listed above (old backend collections like sessions) is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

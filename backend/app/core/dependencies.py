@@ -1,38 +1,37 @@
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.orm import Session
 
+from app.core.auth_provider import get_auth_provider
 from app.core.exceptions import AppError
-from app.core.security import decode_token
-from app.db.session import get_db
-from app.models.user import User, UserRole
+from app.db.store import Store, get_db
+from app.models import USERS
+from app.models.user import ADMIN_TIER, UserRole
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/auth/login")
 
+__all__ = ["get_db", "get_current_user", "require_admin", "require_super_admin"]
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
-    try:
-        payload = decode_token(token)
-    except ValueError as exc:
-        raise AppError(401, "Could not validate credentials") from exc
 
-    if payload.get("type") != "access":
-        raise AppError(401, "Invalid token type")
+def get_current_user(token: str = Depends(oauth2_scheme), db: Store = Depends(get_db)) -> dict:
+    """Verifies the Firebase ID token and loads the user's Firestore profile.
 
-    user_id = payload.get("sub")
-    user = db.get(User, int(user_id)) if user_id else None
-    if user is None or not user.is_active:
+    The role is read from Firestore on every request (not from token claims),
+    so promoting/demoting or disabling an account takes effect immediately.
+    """
+    uid = get_auth_provider().verify_id_token(token)
+    user = db.get(USERS, uid)
+    if user is None or not user.get("is_active", True):
         raise AppError(401, "User not found or inactive")
     return user
 
 
-def require_admin(user: User = Depends(get_current_user)) -> User:
-    if user.role not in (UserRole.admin, UserRole.super_admin):
+def require_admin(user: dict = Depends(get_current_user)) -> dict:
+    if user["role"] not in ADMIN_TIER:
         raise AppError(403, "Admin privileges required")
     return user
 
 
-def require_super_admin(user: User = Depends(get_current_user)) -> User:
-    if user.role != UserRole.super_admin:
+def require_super_admin(user: dict = Depends(get_current_user)) -> dict:
+    if user["role"] != UserRole.super_admin.value:
         raise AppError(403, "Super admin privileges required")
     return user

@@ -1,4 +1,7 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -14,7 +17,9 @@ import '../../models/review.dart';
 import '../../state/auth_store.dart';
 import '../../state/learning_events.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/media.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/skeleton.dart';
 
 class CourseDetailScreen extends StatefulWidget {
   const CourseDetailScreen({super.key, required this.courseId});
@@ -248,36 +253,88 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final tr = context.tr;
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(_course?.title ?? ''),
-          bottom: _loading || _error != null
-              ? null
-              : TabBar(
-                  tabs: [
-                    Tab(text: tr('lessonsTab')),
-                    Tab(text: tr('reviewsTab')),
-                  ],
-                ),
-        ),
+    final course = _course;
+    if (_loading || _error != null || course == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(course?.title ?? '')),
         body: AnimatedSwitcher(
           duration: AppMotion.fast,
           switchInCurve: AppMotion.curve,
           switchOutCurve: AppMotion.curve,
-          child: _buildBody(),
+          child: _error != null
+              ? ErrorView(message: _error!, onRetry: _load)
+              : const SkeletonList(
+                  children: [
+                    SkeletonCard(height: 180, child: SizedBox.expand()),
+                    SizedBox(height: 6),
+                    ProgressCardSkeleton(),
+                    ProgressCardSkeleton(),
+                    ProgressCardSkeleton(),
+                  ],
+                ),
+        ),
+      );
+    }
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: _lightStatusBar,
+      child: DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          body: NestedScrollView(
+            headerSliverBuilder: (context, innerBoxIsScrolled) => [
+              SliverAppBar(
+                pinned: true,
+                expandedHeight: 300,
+                backgroundColor: AppColors.primaryHigh,
+                foregroundColor: Colors.white,
+                systemOverlayStyle: _lightStatusBar,
+                flexibleSpace: _CourseHero(
+                  course: course,
+                  lessonCount: _lessons?.length ?? course.lessonCount,
+                ),
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(48),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: AppColors.background,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(24),
+                      ),
+                    ),
+                    child: TabBar(
+                      dividerColor: Colors.transparent,
+                      labelStyle: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      tabs: [
+                        Tab(text: tr('lessonsTab')),
+                        Tab(text: tr('reviewsTab')),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            body: ColoredBox(
+              color: AppColors.background,
+              child: TabBarView(
+                children: [_buildLessonsTab(), _buildReviewsTab()],
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildBody() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error != null) return ErrorView(message: _error!, onRetry: _load);
-
-    return TabBarView(children: [_buildLessonsTab(), _buildReviewsTab()]);
-  }
+  /// White status-bar icons over the dark cover header.
+  static const _lightStatusBar = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+  );
 
   Widget _buildLessonsTab() {
     final course = _course!;
@@ -289,59 +346,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Row(
-            children: [
-              if (course.category.isNotEmpty) ...[
-                _badge(
-                  course.category,
-                  background: AppColors.primary.withValues(alpha: 0.15),
-                  foreground: AppColors.primaryHigh,
-                ),
-                const SizedBox(width: 8),
-              ],
-              _badge(
-                course.level,
-                background: AppColors.surfaceHigh,
-                foreground: AppColors.textSecondary,
-              ),
-              const Spacer(),
-              if (course.averageRating != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceHigh,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.star, size: 15, color: Colors.amber),
-                      const SizedBox(width: 4),
-                      Text(
-                        course.averageRating!.toStringAsFixed(1),
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        '(${course.reviewCount})',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
           Text(
             course.description,
             style: const TextStyle(
@@ -835,29 +839,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     );
   }
 
-  Widget _badge(
-    String label, {
-    required Color background,
-    required Color foreground,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label.toUpperCase(),
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.4,
-          color: foreground,
-        ),
-      ),
-    );
-  }
-
   Widget _buildReviewsTab() {
     final tr = context.tr;
     final course = _course!;
@@ -1041,4 +1022,189 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       ),
     );
   }
+}
+
+/// Cover-art header for a course: full-bleed image with the badges, title and
+/// rating over it, collapsing into a solid bar with just the title as the
+/// page scrolls.
+class _CourseHero extends StatelessWidget {
+  const _CourseHero({required this.course, required this.lessonCount});
+
+  final CourseDetail course;
+  final int lessonCount;
+
+  static const _metaStyle = TextStyle(
+    color: Colors.white,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context
+        .dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
+    var expanded = 1.0;
+    if (settings != null && settings.maxExtent > settings.minExtent) {
+      expanded =
+          ((settings.currentExtent - settings.minExtent) /
+                  (settings.maxExtent - settings.minExtent))
+              .clamp(0.0, 1.0);
+    }
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final coverUrl = course.coverImageUrl;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Covers are small thumbnails with their own lettering, so they're
+        // blurred into a backdrop rather than fighting the title for attention.
+        if (coverUrl != null && coverUrl.isNotEmpty)
+          ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+            child: Transform.scale(
+              scale: 1.1,
+              child: Image.network(
+                mediaUrl(coverUrl),
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stack) => _fallbackBackground(),
+              ),
+            ),
+          )
+        else
+          _fallbackBackground(),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x99000000), Color(0x66000000), Color(0xF21C1830)],
+              stops: [0, 0.4, 1],
+            ),
+          ),
+        ),
+        // Fades to a solid bar as it collapses so the pinned title stays
+        // legible over any cover art.
+        ColoredBox(
+          color: AppColors.primaryHigh.withValues(alpha: 1 - expanded),
+        ),
+        Positioned(
+          left: 20,
+          right: 20,
+          bottom: 48 + 18,
+          child: Opacity(
+            opacity: Curves.easeIn.transform(expanded),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (course.category.isNotEmpty) _pill(course.category),
+                    _pill(course.level),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  course.title,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    height: 1.2,
+                    fontWeight: FontWeight.w800,
+                    shadows: [Shadow(color: Colors.black38, blurRadius: 8)],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    if (course.averageRating != null) ...[
+                      const Icon(
+                        Icons.star_rounded,
+                        size: 18,
+                        color: Colors.amber,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${course.averageRating!.toStringAsFixed(1)} (${course.reviewCount})',
+                        style: _metaStyle,
+                      ),
+                      const SizedBox(width: 14),
+                    ],
+                    const Icon(
+                      Icons.play_lesson_outlined,
+                      size: 17,
+                      color: Colors.white70,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      context.trPlural('lessonsHeader', lessonCount),
+                      style: _metaStyle,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          top: topPadding,
+          left: 64,
+          right: 16,
+          height: kToolbarHeight,
+          child: Opacity(
+            opacity: Curves.easeIn.transform(1 - expanded),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                course.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _fallbackBackground() => const DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [AppColors.primary, AppColors.primaryHigh],
+      ),
+    ),
+    child: Align(
+      alignment: Alignment(0.7, -0.3),
+      child: Icon(Icons.menu_book_rounded, size: 96, color: Colors.white24),
+    ),
+  );
+
+  Widget _pill(String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.2),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+    ),
+    child: Text(
+      label.toUpperCase(),
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.5,
+      ),
+    ),
+  );
 }

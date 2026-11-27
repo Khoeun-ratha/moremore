@@ -1,107 +1,110 @@
 # Learning Platform — Backend API
 
-FastAPI backend for a learning platform: books/courses containing lessons (video + PDF + text),
-per-lesson quizzes with scoring, and per-user progress tracking. Stage 1 of a larger system that
-will also include a React/Vue admin panel and a Flutter mobile app (built against this API).
+FastAPI backend for a learning platform: courses containing lessons (video + PDF + text),
+per-lesson quizzes with scoring, per-user progress, certificates, reviews, a practice game, and
+learner feedback. The admin panel (`../admin`) and Flutter app (`../mobile`) both talk only to this
+REST API.
 
 ## Stack
 
 - FastAPI + Pydantic v2
-- SQLAlchemy 2.0 (sync) + psycopg2, targeting PostgreSQL 16
-- Alembic migrations
-- JWT auth (access + DB-revocable refresh tokens), bcrypt password hashing
-- Local disk file storage for videos/PDFs/images, served via `StaticFiles` (supports HTTP Range
-  requests, so video seeking works without extra code)
+- **Firebase** (project `more-more-a4ee3`), via the Firebase Admin SDK:
+  - **Cloud Firestore** — all data (see the collection layout in `app/models/__init__.py`)
+  - **Firebase Authentication** — accounts and passwords; the API's access token *is* a Firebase
+    ID token
+  - **Cloud Storage for Firebase** — uploaded videos/PDFs/images (falls back to Cloudinary when no
+    bucket is configured)
 - `slowapi` rate limiting on auth endpoints
 
-## Getting started (Docker)
+Integer ids are kept for every entity (allocated from counters in Firestore's `_counters`
+collection), so the API contract is unchanged from the old PostgreSQL version.
 
-```bash
-cp .env.example .env   # edit SECRET_KEY and other values
-docker compose up --build
-```
+## Firebase setup (once)
 
-This starts PostgreSQL, runs `alembic upgrade head`, and serves the API at http://localhost:8000.
-Swagger UI: http://localhost:8000/docs. Adminer (DB browser): http://localhost:8080.
+1. In the [Firebase console](https://console.firebase.google.com/project/more-more-a4ee3):
+   - **Build → Firestore Database → Create database** (production mode, any region near your users).
+   - **Build → Authentication → Get started → Sign-in method → Email/Password → Enable.**
+   - Optional: **Build → Storage → Get started** (needs the Blaze plan). Without it, uploads go to
+     Cloudinary as before.
+2. **Project settings → Service accounts → Generate new private key.** Save it as
+   `backend/firebase-service-account.json` (git-ignored). Never commit it.
+3. **Project settings → General → Web API Key**: copy it.
+4. `cp .env.example .env` and fill in `FIREBASE_WEB_API_KEY` (and `FIREBASE_STORAGE_BUCKET` if you
+   enabled Storage).
+5. Deploy the security rules, which deny all direct client access because only the backend talks to
+   Firebase: `firebase deploy --only firestore:rules,storage` from the repo root.
+6. Create the first super admin: `python create_admin.py --email you@example.com --phone +855...`
 
-## Getting started (local, no Docker)
+## Run locally
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate   # .venv\Scripts\activate on Windows
+source .venv/Scripts/activate   # .venv/bin/activate on macOS/Linux
 pip install -r requirements.txt
-cp .env.example .env        # point DATABASE_URL at your PostgreSQL instance
-alembic upgrade head
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --host 0.0.0.0
 ```
+
+Swagger UI: http://localhost:8000/docs. With Docker: `docker compose up --build` (mounts
+`firebase-service-account.json`).
+
+No credentials yet? `DATA_BACKEND=memory uvicorn app.main:app --reload` runs the whole API on a
+throwaway in-process store with fake auth. It's handy for UI work, and the data is lost on restart.
+
+## Seed demo content / migrate old data
+
+- `python seed_courses.py` replaces all course content with the 30-course demo catalog.
+- `pip install -r requirements-migrate.txt && python migrate_to_firebase.py --source "<postgres url>"`
+  copies the old SQL database (users with their bcrypt passwords, courses, quizzes, progress,
+  certificates, reviews, feedback, game attempts) into Firebase, keeping every id. It refuses to run
+  if Firestore already has users.
 
 ## Running tests
 
-The test suite runs against `TEST_DATABASE_URL` (see `tests/conftest.py`). It defaults to a local
-SQLite file so it runs anywhere without extra setup; point it at a real PostgreSQL schema in CI for
-full dialect parity before deploying.
-
 ```bash
-pytest
+pytest                                   # in-memory store + fake auth (fast, no setup)
+
+# Same suite against real Firestore + Firebase Auth behaviour, via the local emulators (needs Java):
+firebase emulators:start --only auth,firestore --project demo-moremore   # in the repo root
+USE_FIREBASE_EMULATORS=1 pytest
 ```
 
 ## Project layout
 
 ```
 app/
-  core/       config, JWT + password hashing, auth dependencies, rate limiter, error handling
-  db/         SQLAlchemy base + session/engine
-  models/     ORM models
+  core/       config, Firebase init, auth provider (Firebase Auth / fake), dependencies, errors
+  db/         document store: FirestoreStore (prod) and MemoryStore (tests)
+  models/     collection names + enums
   schemas/    Pydantic request/response models
   api/v1/     routers per resource, aggregated in router.py
-  services/   business logic (auth, quiz grading, progress, file storage, recommendations)
+  services/   business logic (auth, catalog, quiz grading, progress, files, recommendations, ...)
   main.py     app factory
-alembic/      migrations
 tests/        pytest suite
-media/        uploaded files (gitignored)
+media/        shipped course cover art (served at /media)
 ```
-
-## Data model
-
-Course (book/course) → Lesson (video URL + PDF URL + text content) → Quiz (1:1) → Question → Choice.
-QuizAttempt + QuizAttemptAnswer record scored submissions. LessonProgress tracks per-user completion;
-course/overall progress is derived from it. See `../` plan doc or `app/models/` for full field lists.
 
 ## Auth flow
 
-1. `POST /api/v1/auth/register` — creates a `user`-role account
-2. `POST /api/v1/auth/login` — OAuth2 password form → `{access_token, refresh_token}`
-3. Send `Authorization: Bearer <access_token>` on subsequent requests
-4. `POST /api/v1/auth/refresh` when the access token expires (rotates the refresh token)
-5. `POST /api/v1/auth/logout` revokes a refresh token
+1. `POST /api/v1/auth/register` — creates the Firebase Auth account (uid = user id) + Firestore profile
+2. `POST /api/v1/auth/login` — OAuth2 password form (email **or** phone) → `{access_token, refresh_token}`.
+   The password is checked by Firebase Auth. `access_token` is a Firebase ID token (1 hour).
+3. Send `Authorization: Bearer <access_token>`; the backend verifies it with the Admin SDK and
+   reads the role from Firestore on every request, so role changes and disabling apply immediately.
+4. `POST /api/v1/auth/refresh` — the refresh token is the backend's own opaque token (stored
+   hashed in `sessions`). It rotates on every use, and the new ID token is minted via a Firebase
+   custom token.
+5. `POST /api/v1/auth/logout` revokes just that refresh token. A password reset or admin reset
+   revokes every session.
 
-Admin-only endpoints (course/lesson/quiz CRUD, file upload, user management) require a user with
-`role=admin` or `role=super_admin`. Promote a user to `admin` by editing their role directly in the
-DB, or via `PATCH /api/v1/users/{id}` as an existing **super admin** — a regular admin can no longer
-grant/revoke the admin role, or edit, reset the password of, or delete an existing admin account
-(`app/api/v1/endpoints/users.py::_require_super_admin_for_admin_target`); this prevents one admin
-account from compromising or locking out another. There is no self-serve admin or super-admin
-signup by design — set the first `super_admin` directly in the DB, same as the first `admin` was.
+Password reset by SMS code works as before (`forgot-password` → `verify-reset-code` →
+`reset-password`); the new password is written to Firebase Auth.
 
-## File uploads
+Admin-only endpoints require `role=admin` or `role=super_admin`. Only a super admin can grant or
+revoke admin roles, or manage existing admin accounts (`users.py::_require_super_admin_for_admin_target`).
 
-`POST /api/v1/files/upload?kind=video|pdf|image` (multipart form, field name `file`, admin only).
-Validates extension per `kind`, enforces `MAX_UPLOAD_SIZE_MB`, stores under `media/{kind}s/<uuid>.ext`,
-and returns a `url` you attach to a lesson's `video_url` or `file_url` field. Swappable for S3/MinIO
-later — only `app/services/file_service.py` needs to change.
+## Notes
 
-## Quizzes
-
-Creating a quiz (`POST /api/v1/lessons/{lesson_id}/quiz`) takes nested questions + choices in one
-payload; each question must have exactly one correct choice. Submitting
-(`POST /api/v1/quizzes/{id}/submit`) grades against `is_correct`, stores a `QuizAttempt` +
-per-question `QuizAttemptAnswer`, and marks the lesson complete automatically if the score meets
-`passing_score`.
-
-## Non-goals for this stage
-
-- React/Vue admin panel and Flutter app (separate, later builds against this API)
-- Real AI recommendations/adaptive quizzes — `app/services/recommendation_service.py` is a stubbed
-  extension point (naive category-popularity heuristic) ready to be swapped for a model later
-- S3/cloud storage — local disk now, behind an interface that can be swapped later
-- Email verification / password reset flows
+- Listing/search endpoints filter, sort and paginate in Python over a collection read. That is fine
+  at this platform's size (hundreds of courses), and it means Firestore never needs composite indexes.
+- Quiz questions and choices are embedded in their quiz document; quiz attempt answers are embedded
+  in the attempt.

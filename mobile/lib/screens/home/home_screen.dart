@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -16,6 +17,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/media.dart';
 import '../../widgets/course_card.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/stat_tile.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -116,23 +118,28 @@ class _HomeScreenState extends State<HomeScreen> {
     final firstName = name.isEmpty ? '' : name.split(' ').first;
     final initial = firstName.isEmpty ? 'U' : firstName[0].toUpperCase();
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: RefreshIndicator(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: _HomeHeaderDelegate.statusBarStyle,
+      child: Scaffold(
+        body: RefreshIndicator(
+          edgeOffset: MediaQuery.paddingOf(context).top + 64,
           onRefresh: () => _load(silent: true),
           child: CustomScrollView(
             slivers: [
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _HomeHeaderDelegate(
+                  topPadding: MediaQuery.paddingOf(context).top,
                   greeting: _greeting(tr),
                   name: name.isEmpty ? tr('welcomeBack') : name,
                   initial: initial,
                   avatarUrl: user?.avatarUrl,
+                  searchHint: tr('searchCourses'),
                   onAvatarTap: () => context.go('/profile'),
+                  onSearchTap: () => context.go('/courses'),
                 ),
               ),
+              const SliverToBoxAdapter(child: SizedBox(height: 20)),
               _buildContent(),
             ],
           ),
@@ -144,8 +151,26 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildContent() {
     if (_loading) {
       return const SliverFillRemaining(
-        hasScrollBody: false,
-        child: Center(child: CircularProgressIndicator()),
+        child: SkeletonList(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
+          spacing: 12,
+          children: [
+            Row(
+              children: [
+                Expanded(child: _StatTileSkeleton()),
+                SizedBox(width: 10),
+                Expanded(child: _StatTileSkeleton()),
+                SizedBox(width: 10),
+                Expanded(child: _StatTileSkeleton()),
+              ],
+            ),
+            SizedBox(height: 8),
+            Shimmer(child: SkeletonBox(width: 170, height: 16)),
+            CourseCardSkeleton(),
+            CourseCardSkeleton(),
+            CourseCardSkeleton(),
+          ],
+        ),
       );
     }
     if (_error != null) {
@@ -172,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _buildStatsRow(
               enrolled.length,
               completedCount,
-              progress.overallPercentage,
+              progress.enrolledPercentage,
             ),
             const SizedBox(height: 20),
             _buildEmptyState(),
@@ -188,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _buildStatsRow(
             enrolled.length,
             completedCount,
-            progress.overallPercentage,
+            progress.enrolledPercentage,
           ),
           const SizedBox(height: 20),
           if (continueCourse != null) ...[
@@ -528,8 +553,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     Row(
                       children: [
                         SizedBox(
-                          width: 38,
-                          height: 38,
+                          width: 40,
+                          height: 40,
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
@@ -542,9 +567,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     : AppColors.primary,
                               ),
                               Text(
-                                course.percentage.toStringAsFixed(0),
+                                '${course.percentage.toStringAsFixed(0)}%',
                                 style: const TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 9.5,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
                                 ),
@@ -615,28 +640,66 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+class _StatTileSkeleton extends StatelessWidget {
+  const _StatTileSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SkeletonCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SkeletonBox(width: 34, height: 34, radius: 17),
+          SizedBox(height: 14),
+          SkeletonBox(width: 36, height: 20),
+          SizedBox(height: 8),
+          SkeletonBox(width: 64, height: 11),
+        ],
+      ),
+    );
+  }
+}
+
+/// The dashboard's hero header: a gradient panel running under the status bar
+/// with the greeting, avatar and a search shortcut, shrinking into a slim
+/// pinned bar with just the name and avatar as the page scrolls.
 class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
   _HomeHeaderDelegate({
+    required this.topPadding,
     required this.greeting,
     required this.name,
     required this.initial,
     required this.avatarUrl,
+    required this.searchHint,
     required this.onAvatarTap,
+    required this.onSearchTap,
   });
 
+  final double topPadding;
   final String greeting;
   final String name;
   final String initial;
   final String? avatarUrl;
+  final String searchHint;
   final VoidCallback onAvatarTap;
+  final VoidCallback onSearchTap;
 
-  static const double _height = 104;
+  /// White status-bar icons over the purple header.
+  static const statusBarStyle = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+  );
+
+  static const double _collapsedHeight = 64;
+  static const double _expandedHeight = 178;
+  static const double _radius = 32;
 
   @override
-  double get minExtent => _height;
+  double get minExtent => topPadding + _collapsedHeight;
 
   @override
-  double get maxExtent => _height;
+  double get maxExtent => topPadding + _expandedHeight;
 
   @override
   Widget build(
@@ -644,95 +707,249 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    // Clear over the animated background at rest; frosted glass once content
-    // scrolls underneath, so the header stays readable.
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: AnimatedContainer(
-          duration: AppMotion.fast,
-          height: _height,
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          decoration: BoxDecoration(
-            color: overlapsContent
-                ? AppColors.surface.withValues(alpha: 0.72)
-                : Colors.transparent,
-            boxShadow: overlapsContent
-                ? const [
-                    BoxShadow(
-                      color: AppColors.shadow,
-                      blurRadius: 12,
-                      offset: Offset(0, 4),
-                    ),
-                  ]
-                : null,
+    final range = maxExtent - minExtent;
+    final expanded = (1 - shrinkOffset / range).clamp(0.0, 1.0);
+    final radius = _radius * expanded + 16 * (1 - expanded);
+    final shape = BorderRadius.vertical(bottom: Radius.circular(radius));
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF8A6BFF), AppColors.primary, AppColors.primaryHigh],
+          stops: [0, 0.45, 1],
+        ),
+        borderRadius: shape,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.3),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      greeting,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                        height: 1.15,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Material(
-                color: Colors.transparent,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: onAvatarTap,
-                  child: Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                      image: (avatarUrl != null && avatarUrl!.isNotEmpty)
-                          ? DecorationImage(
-                              image: NetworkImage(mediaUrl(avatarUrl)),
-                              fit: BoxFit.cover,
-                            )
-                          : null,
-                    ),
-                    alignment: Alignment.center,
-                    child: (avatarUrl == null || avatarUrl!.isEmpty)
-                        ? Text(
-                            initial,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: shape,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Soft decorative circles give the panel depth.
+            Positioned(top: -60, right: -40, child: _circle(190, 0.10)),
+            Positioned(
+              top: topPadding + 70,
+              right: 90,
+              child: _circle(70, 0.08),
+            ),
+            Positioned(bottom: -70, left: -30, child: _circle(160, 0.07)),
+            // Expanded: greeting, name, avatar and the search shortcut.
+            Positioned(
+              left: 20,
+              right: 20,
+              top: topPadding + 14 - shrinkOffset * 0.4,
+              child: Opacity(
+                opacity: Curves.easeIn.transform(expanded),
+                child: IgnorePointer(
+                  ignoring: expanded < 0.5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      _greetingIcon(),
+                                      size: 16,
+                                      color: const Color(0xFFFFD66B),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      greeting,
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        color: Colors.white70,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                    height: 1.15,
+                                  ),
+                                ),
+                              ],
                             ),
-                          )
-                        : null,
+                          ),
+                          const SizedBox(width: 12),
+                          _avatar(54),
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      _searchBar(),
+                    ],
                   ),
                 ),
               ),
+            ),
+            // Collapsed: a slim bar with just the name and avatar.
+            Positioned(
+              left: 20,
+              right: 20,
+              top: topPadding,
+              height: _collapsedHeight,
+              child: Opacity(
+                opacity: Curves.easeIn.transform(1 - expanded),
+                child: IgnorePointer(
+                  ignoring: expanded >= 0.5,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      _avatar(38),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  IconData _greetingIcon() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return Icons.wb_sunny_rounded;
+    if (hour < 18) return Icons.wb_cloudy_rounded;
+    return Icons.nightlight_round;
+  }
+
+  Widget _circle(double size, double alpha) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: Colors.white.withValues(alpha: alpha),
+    ),
+  );
+
+  Widget _avatar(double size) {
+    final hasImage = avatarUrl != null && avatarUrl!.isNotEmpty;
+    return Material(
+      color: Colors.transparent,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onAvatarTap,
+        child: Container(
+          width: size,
+          height: size,
+          padding: const EdgeInsets.all(2.5),
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x33000000),
+                blurRadius: 10,
+                offset: Offset(0, 4),
+              ),
             ],
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.primaryHigh,
+              shape: BoxShape.circle,
+              image: hasImage
+                  ? DecorationImage(
+                      image: NetworkImage(mediaUrl(avatarUrl)),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
+            ),
+            alignment: Alignment.center,
+            child: hasImage
+                ? null
+                : Text(
+                    initial,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: size * 0.38,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _searchBar() {
+    return GestureDetector(
+      onTap: onSearchTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            height: 50,
+            padding: const EdgeInsets.only(left: 16, right: 9),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.search_rounded, color: Colors.white),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    searchHint,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14.5,
+                    ),
+                  ),
+                ),
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 18,
+                    color: AppColors.primaryHigh,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -741,9 +958,11 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(covariant _HomeHeaderDelegate oldDelegate) {
-    return oldDelegate.greeting != greeting ||
+    return oldDelegate.topPadding != topPadding ||
+        oldDelegate.greeting != greeting ||
         oldDelegate.name != name ||
         oldDelegate.initial != initial ||
-        oldDelegate.avatarUrl != avatarUrl;
+        oldDelegate.avatarUrl != avatarUrl ||
+        oldDelegate.searchHint != searchHint;
   }
 }

@@ -8,6 +8,7 @@ import '../../models/game.dart';
 import '../../state/auth_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/skeleton.dart';
 
 /// Every player's single best Quick Challenge round, ranked by score.
 class LeaderboardScreen extends StatefulWidget {
@@ -53,7 +54,19 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Widget _buildBody() {
     final tr = context.tr;
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return const SkeletonList(
+        children: [
+          SkeletonCard(height: 60, child: SizedBox.expand()),
+          SkeletonCard(height: 60, child: SizedBox.expand()),
+          SkeletonCard(height: 60, child: SizedBox.expand()),
+          SkeletonCard(height: 60, child: SizedBox.expand()),
+          SkeletonCard(height: 60, child: SizedBox.expand()),
+          SkeletonCard(height: 60, child: SizedBox.expand()),
+          SkeletonCard(height: 60, child: SizedBox.expand()),
+        ],
+      );
+    }
     if (_error != null) return ErrorView(message: _error!, onRetry: _load);
 
     final entries = _entries!;

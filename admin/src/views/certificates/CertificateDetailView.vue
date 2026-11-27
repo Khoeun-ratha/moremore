@@ -5,7 +5,7 @@ import { ArrowLeft, Medal, TrendCharts } from '@element-plus/icons-vue'
 import { getCertificate } from '../../api/certificates'
 import type { Certificate } from '../../types/api'
 
-const props = defineProps<{ certificateId: number }>()
+const props = defineProps<{ certificateId: string }>()
 const router = useRouter()
 
 const certificate = ref<Certificate | null>(null)

@@ -162,6 +162,7 @@
   "incorrectFeedback": "Not quite — the correct answer is highlighted",
 
   "gameHubTitle": "Games",
+  "gamePlay": "Play",
   "bestScoreLabel": "Best Score",
   "yourRankLabel": "Your Rank",
   "runsPlayedLabel": "Runs Played",
@@ -280,5 +281,15 @@
   "leaveQuizMessage": "Your answers so far will be lost.",
   "stay": "Stay",
   "leave": "Leave",
-  "couldNotLoadMore": "Couldn't load more. Tap to try again."
+  "couldNotLoadMore": "Couldn't load more. Tap to try again.",
+
+  "serverWaking": "Waking up the server — the first load can take up to a minute.",
+  "allCategories": "All",
+  "progressInProgress": "In progress",
+  "progressCompleted": "Completed",
+  "progressNotStarted": "Not started",
+  "progressSummary": "{started} in progress · {completed} completed",
+  "showNotStarted": "Show {count} not-started courses",
+  "hideNotStarted": "Hide not-started courses",
+  "nothingStartedYet": "You haven't started a course yet — pick one below to begin."
 }

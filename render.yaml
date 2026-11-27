@@ -7,14 +7,17 @@ services:
     dockerContext: backend
     healthCheckPath: /health
     envVars:
-      - key: DATABASE_URL
+      - key: FIREBASE_PROJECT_ID
+        value: more-more-a4ee3
+      # Paste the whole service-account JSON key here (Render dashboard -> Environment).
+      - key: FIREBASE_CREDENTIALS_JSON
         sync: false
-      - key: SECRET_KEY
-        generateValue: true
-      - key: ALGORITHM
-        value: HS256
-      - key: ACCESS_TOKEN_EXPIRE_MINUTES
-        value: "45"
+      - key: FIREBASE_WEB_API_KEY
+        sync: false
+      - key: FIREBASE_STORAGE_BUCKET
+        sync: false
+      - key: DATA_BACKEND
+        value: firestore
       - key: REFRESH_TOKEN_EXPIRE_DAYS
         value: "14"
       - key: CORS_ORIGINS

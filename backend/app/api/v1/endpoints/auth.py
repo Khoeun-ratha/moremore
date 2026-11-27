@@ -1,10 +1,9 @@
 from fastapi import APIRouter, Depends, Request, UploadFile
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user, get_db
+from app.db.store import Store
 from app.core.limiter import limiter
-from app.models.user import User
 from app.schemas.auth import (
     ChangePasswordRequest,
     ForgotPasswordRequest,
@@ -36,41 +35,41 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/register", response_model=UserOut, status_code=201)
 @limiter.limit("10/minute")
-def register(request: Request, data: UserCreate, db: Session = Depends(get_db)):
+def register(request: Request, data: UserCreate, db: Store = Depends(get_db)):
     user = register_user(db, data)
     return user
 
 
 @router.post("/login", response_model=TokenPair)
 @limiter.limit("10/minute")
-def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    user = authenticate_user(db, form_data.username, form_data.password)
-    return issue_token_pair(db, user)
+def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db: Store = Depends(get_db)):
+    user, id_token = authenticate_user(db, form_data.username, form_data.password)
+    return issue_token_pair(db, user, id_token)
 
 
 @router.post("/refresh", response_model=TokenPair)
-def refresh(data: RefreshRequest, db: Session = Depends(get_db)):
+def refresh(data: RefreshRequest, db: Store = Depends(get_db)):
     return refresh_access_token(db, data.refresh_token)
 
 
 @router.post("/logout", status_code=204)
-def logout(data: LogoutRequest, db: Session = Depends(get_db)):
+def logout(data: LogoutRequest, db: Store = Depends(get_db)):
     revoke_refresh_token(db, data.refresh_token)
 
 
 @router.get("/me", response_model=UserOut)
-def me(current_user: User = Depends(get_current_user)):
+def me(current_user: dict = Depends(get_current_user)):
     return current_user
 
 
 @router.patch("/me", response_model=UserOut)
-def update_me(data: MeUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def update_me(data: MeUpdate, db: Store = Depends(get_db), current_user: dict = Depends(get_current_user)):
     return update_profile(db, current_user, data)
 
 
 @router.post("/me/avatar", response_model=UserOut)
 def update_my_avatar(
-    file: UploadFile, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+    file: UploadFile, db: Store = Depends(get_db), current_user: dict = Depends(get_current_user)
 ):
     url, _size = save_upload("image", file)
     return update_avatar(db, current_user, url)
@@ -78,25 +77,25 @@ def update_my_avatar(
 
 @router.post("/change-password", status_code=204)
 def change_my_password(
-    data: ChangePasswordRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+    data: ChangePasswordRequest, db: Store = Depends(get_db), current_user: dict = Depends(get_current_user)
 ):
     change_password(db, current_user, data.current_password, data.new_password)
 
 
 @router.post("/forgot-password", response_model=ForgotPasswordResponse)
 @limiter.limit("5/minute")
-def forgot_password(request: Request, data: ForgotPasswordRequest, db: Session = Depends(get_db)):
+def forgot_password(request: Request, data: ForgotPasswordRequest, db: Store = Depends(get_db)):
     dev_code = request_password_reset(db, data.phone)
     return ForgotPasswordResponse(dev_code=dev_code)
 
 
 @router.post("/verify-reset-code", status_code=204)
 @limiter.limit("10/minute")
-def verify_reset_code_route(request: Request, data: VerifyResetCodeRequest, db: Session = Depends(get_db)):
+def verify_reset_code_route(request: Request, data: VerifyResetCodeRequest, db: Store = Depends(get_db)):
     verify_reset_code(db, data.phone, data.code)
 
 
 @router.post("/reset-password", status_code=204)
 @limiter.limit("10/minute")
-def reset_password_route(request: Request, data: ResetPasswordRequest, db: Session = Depends(get_db)):
+def reset_password_route(request: Request, data: ResetPasswordRequest, db: Store = Depends(get_db)):
     reset_password(db, data.phone, data.code, data.new_password)

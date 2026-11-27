@@ -66,14 +66,14 @@ const router = createRouter({
       path: '/certificates/:id',
       name: 'certificate-detail',
       component: () => import('../views/certificates/CertificateDetailView.vue'),
-      props: (route) => ({ certificateId: Number(route.params.id) }),
+      props: (route) => ({ certificateId: String(route.params.id) }),
       meta: { title: 'Certificate detail' },
     },
     {
       path: '/users/:id/progress',
       name: 'user-progress',
       component: () => import('../views/users/UserProgressView.vue'),
-      props: (route) => ({ userId: Number(route.params.id) }),
+      props: (route) => ({ userId: String(route.params.id) }),
       meta: { title: 'User progress' },
     },
     {
@@ -86,7 +86,7 @@ const router = createRouter({
       path: '/feedback/:id',
       name: 'feedback-detail',
       component: () => import('../views/feedback/FeedbackDetailView.vue'),
-      props: (route) => ({ feedbackId: Number(route.params.id) }),
+      props: (route) => ({ feedbackId: String(route.params.id) }),
       meta: { title: 'Feedback detail' },
     },
     {
@@ -107,7 +107,14 @@ const router = createRouter({
       component: () => import('../views/legal/TermsOfServiceView.vue'),
       meta: { title: 'Terms & Conditions', public: true },
     },
+    // Unknown URLs (old bookmarks, typos) go to the dashboard instead of a blank page.
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
+})
+
+router.afterEach((to) => {
+  const title = to.meta.title as string | undefined
+  document.title = title ? `${title} · MoreMore Admin` : 'MoreMore Admin'
 })
 
 router.beforeEach(async (to) => {
@@ -117,8 +124,8 @@ router.beforeEach(async (to) => {
     return true
   }
 
-  if (!auth.user && auth.accessToken) {
-    // Page was reloaded; we have a token but haven't fetched the profile yet.
+  if (!auth.user) {
+    // Page was reloaded: Firebase may still hold the session from the last visit.
     await auth.restoreSession()
   }
 

@@ -28,6 +28,17 @@ class OverallProgress {
 
   OverallProgress({required this.courses, required this.overallPercentage});
 
+  /// Completion across only the courses the learner has started — what
+  /// "my progress" means to a learner. [overallPercentage] instead spans the
+  /// whole catalog, so one finished course out of 30 would read as ~3%.
+  double get enrolledPercentage {
+    final started = courses.where((c) => c.completedLessons > 0);
+    final total = started.fold<int>(0, (sum, c) => sum + c.totalLessons);
+    if (total == 0) return 0;
+    final done = started.fold<int>(0, (sum, c) => sum + c.completedLessons);
+    return done / total * 100;
+  }
+
   factory OverallProgress.fromJson(Map<String, dynamic> json) =>
       OverallProgress(
         courses: (json['courses'] as List)

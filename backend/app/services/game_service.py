@@ -1,201 +1,140 @@
 import random
 
-from sqlalchemy.orm import Session, selectinload
-
 from app.core.exceptions import AppError
-from app.models.course import Course, Lesson
-from app.models.game import GameAttempt
-from app.models.quiz import Question, Quiz
-from app.models.user import User
+from app.db.store import Store, utcnow
+from app.models import COURSES, GAME_ATTEMPTS, QUIZZES, USERS
 from app.schemas.game import GameAttemptAdminOut, GameResult, GameSubmission, LeaderboardEntryOut
-from app.schemas.quiz import AnswerResult
+from app.services.catalog_service import sorted_questions
+from app.services.quiz_service import grade
 
 
-def get_random_questions(db: Session, course_id: int | None, count: int) -> list[Question]:
-    query = (
-        db.query(Question)
-        .join(Quiz, Question.quiz_id == Quiz.id)
-        .options(selectinload(Question.choices))
-    )
-    if course_id is not None:
-        query = query.join(Lesson, Quiz.lesson_id == Lesson.id).filter(Lesson.course_id == course_id)
+def _questions(db: Store, course_id: int | None) -> list[dict]:
+    quizzes = db.where(QUIZZES, course_id=course_id) if course_id is not None else db.all(QUIZZES)
+    return [q for quiz in quizzes for q in sorted_questions(quiz)]
 
-    all_questions = query.all()
+
+def get_random_questions(db: Store, course_id: int | None, count: int) -> list[dict]:
+    all_questions = _questions(db, course_id)
     if not all_questions:
         detail = "No quiz questions available for this course yet" if course_id else "No quiz questions available yet"
         raise AppError(404, detail)
-
-    k = min(count, len(all_questions))
-    return random.sample(all_questions, k)
+    return random.sample(all_questions, min(count, len(all_questions)))
 
 
-def submit_game(db: Session, user_id: int, course_id: int | None, submission: GameSubmission) -> GameResult:
+def submit_game(db: Store, user_id: int, course_id: int | None, submission: GameSubmission) -> GameResult:
     if not submission.answers:
         raise AppError(400, "Submit at least one answer")
 
     question_ids = [a.question_id for a in submission.answers]
-    questions = (
-        db.query(Question)
-        .options(selectinload(Question.choices))
-        .filter(Question.id.in_(question_ids))
-        .all()
-    )
-    questions_by_id = {q.id: q for q in questions}
-    if len(questions_by_id) != len(set(question_ids)):
+    by_id = {q["id"]: q for q in _questions(db, None)}
+    if any(qid not in by_id for qid in question_ids):
         raise AppError(400, "One or more questions are invalid")
 
-    answers_by_question = {a.question_id: a.choice_id for a in submission.answers}
-
-    results: list[AnswerResult] = []
-    score = 0
-    for question_id in question_ids:
-        question = questions_by_id[question_id]
-        correct_choice = next((c for c in question.choices if c.is_correct), None)
-        if correct_choice is None:
-            raise AppError(500, f"Question {question.id} has no correct choice configured")
-
-        selected_choice_id = answers_by_question.get(question.id)
-        valid_choice_ids = {c.id for c in question.choices}
-        if selected_choice_id is not None and selected_choice_id not in valid_choice_ids:
-            raise AppError(400, f"Choice {selected_choice_id} does not belong to question {question.id}")
-
-        is_correct = selected_choice_id == correct_choice.id
-        if is_correct:
-            score += 1
-
-        results.append(
-            AnswerResult(
-                question_id=question.id,
-                selected_choice_id=selected_choice_id,
-                correct_choice_id=correct_choice.id,
-                is_correct=is_correct,
-            )
-        )
-
+    ordered = [by_id[qid] for qid in dict.fromkeys(question_ids)]
+    results, score = grade(ordered, {a.question_id: a.choice_id for a in submission.answers})
     total = len(results)
-    percentage = round((score / total) * 100, 2)
 
-    attempt = GameAttempt(user_id=user_id, course_id=course_id, score=score, total=total)
-    db.add(attempt)
-    db.commit()
-    db.refresh(attempt)
+    attempt_id = db.next_id(GAME_ATTEMPTS)
+    submitted_at = utcnow()
+    db.create(
+        GAME_ATTEMPTS,
+        attempt_id,
+        {
+            "id": attempt_id,
+            "user_id": user_id,
+            "course_id": course_id,
+            "score": score,
+            "total": total,
+            "submitted_at": submitted_at,
+        },
+    )
 
-    rank = None
-    for entry in _rank_all_players(db):
-        if entry.user_id == user_id:
-            rank = entry.rank
-            break
-
+    rank = next((e.rank for e in _rank_all_players(db) if e.user_id == user_id), None)
     return GameResult(
         score=score,
         total=total,
-        percentage=percentage,
-        submitted_at=attempt.submitted_at,
+        percentage=round((score / total) * 100, 2),
+        submitted_at=submitted_at,
         answers=results,
         rank=rank,
     )
 
 
-def _rank_all_players(db: Session) -> list[LeaderboardEntryOut]:
+def _sort_key(attempt: dict):
+    return (-(attempt["score"] / attempt["total"]), -attempt["score"], attempt["submitted_at"])
+
+
+def _rank_all_players(db: Store) -> list[LeaderboardEntryOut]:
     """Every player's single best Quick Challenge round, ranked by score
-    percentage — ties broken by the higher raw score, then whoever set it
-    first. Computed in Python: attempt volume is small enough that a plain
-    scan is simpler and clearer than a SQL ratio comparison."""
-    attempts = (
-        db.query(GameAttempt, User)
-        .join(User, User.id == GameAttempt.user_id)
-        .filter(GameAttempt.total > 0)
-        .all()
-    )
-
-    best_by_user: dict[int, tuple[GameAttempt, User]] = {}
-    for attempt, user in attempts:
-        current = best_by_user.get(user.id)
-        if current is None:
-            best_by_user[user.id] = (attempt, user)
+    percentage — ties broken by the higher raw score, then whoever set it first."""
+    users = {u["id"]: u for u in db.all(USERS)}
+    best: dict[int, dict] = {}
+    for attempt in db.all(GAME_ATTEMPTS):
+        if attempt["total"] <= 0 or attempt["user_id"] not in users:
             continue
-        current_attempt, _ = current
-        current_pct = current_attempt.score / current_attempt.total
-        candidate_pct = attempt.score / attempt.total
-        better = (
-            candidate_pct > current_pct
-            or (candidate_pct == current_pct and attempt.score > current_attempt.score)
-            or (
-                candidate_pct == current_pct
-                and attempt.score == current_attempt.score
-                and attempt.submitted_at < current_attempt.submitted_at
-            )
-        )
-        if better:
-            best_by_user[user.id] = (attempt, user)
+        current = best.get(attempt["user_id"])
+        if current is None or _sort_key(attempt) < _sort_key(current):
+            best[attempt["user_id"]] = attempt
 
-    ranked = sorted(
-        best_by_user.values(),
-        key=lambda pair: (-(pair[0].score / pair[0].total), -pair[0].score, pair[0].submitted_at),
-    )
-
+    ranked = sorted(best.values(), key=_sort_key)
     return [
         LeaderboardEntryOut(
             rank=i + 1,
-            user_id=user.id,
-            full_name=user.full_name,
-            score=attempt.score,
-            total=attempt.total,
-            percentage=round((attempt.score / attempt.total) * 100, 2),
-            achieved_at=attempt.submitted_at,
+            user_id=a["user_id"],
+            full_name=users[a["user_id"]]["full_name"],
+            score=a["score"],
+            total=a["total"],
+            percentage=round((a["score"] / a["total"]) * 100, 2),
+            achieved_at=a["submitted_at"],
         )
-        for i, (attempt, user) in enumerate(ranked)
+        for i, a in enumerate(ranked)
     ]
 
 
-def get_leaderboard(db: Session, limit: int = 20) -> list[LeaderboardEntryOut]:
+def get_leaderboard(db: Store, limit: int = 20) -> list[LeaderboardEntryOut]:
     return _rank_all_players(db)[:limit]
 
 
-def list_game_attempts_admin(
-    db: Session, page: int = 1, page_size: int = 20, q: str | None = None
-) -> tuple[list[GameAttemptAdminOut], int]:
-    """Every game attempt platform-wide, newest first — for admin
-    monitoring/moderation. Optional `q` filters by submitting user's name
-    or email."""
-    query = (
-        db.query(GameAttempt, User, Course)
-        .join(User, User.id == GameAttempt.user_id)
-        .outerjoin(Course, Course.id == GameAttempt.course_id)
-    )
-    if q:
-        like = f"%{q}%"
-        query = query.filter((User.full_name.ilike(like)) | (User.email.ilike(like)))
+def list_my_attempts(db: Store, user_id: int, limit: int = 20) -> list[dict]:
+    attempts = db.where(GAME_ATTEMPTS, user_id=user_id)
+    return sorted(attempts, key=lambda a: (a["submitted_at"], a["id"]), reverse=True)[:limit]
 
-    total = query.count()
-    rows = (
-        query.order_by(GameAttempt.submitted_at.desc())
-        .offset((page - 1) * page_size)
-        .limit(page_size)
-        .all()
-    )
+
+def list_game_attempts_admin(
+    db: Store, page: int = 1, page_size: int = 20, q: str | None = None
+) -> tuple[list[GameAttemptAdminOut], int]:
+    users = {u["id"]: u for u in db.all(USERS)}
+    courses = {c["id"]: c for c in db.all(COURSES)}
+    rows = [a for a in db.all(GAME_ATTEMPTS) if a["user_id"] in users]
+    if q:
+        needle = q.lower()
+        rows = [
+            a for a in rows
+            if needle in users[a["user_id"]]["full_name"].lower() or needle in users[a["user_id"]]["email"].lower()
+        ]
+    rows.sort(key=lambda a: (a["submitted_at"], a["id"]), reverse=True)
+    total = len(rows)
+    page_rows = rows[(page - 1) * page_size : page * page_size]
 
     items = [
         GameAttemptAdminOut(
-            id=attempt.id,
-            user_id=user.id,
-            user_full_name=user.full_name,
-            user_email=user.email,
-            course_id=attempt.course_id,
-            course_title=course.title if course else None,
-            score=attempt.score,
-            total=attempt.total,
-            percentage=round((attempt.score / attempt.total) * 100, 2) if attempt.total else 0.0,
-            submitted_at=attempt.submitted_at,
+            id=a["id"],
+            user_id=a["user_id"],
+            user_full_name=users[a["user_id"]]["full_name"],
+            user_email=users[a["user_id"]]["email"],
+            course_id=a["course_id"],
+            course_title=courses[a["course_id"]]["title"] if a["course_id"] in courses else None,
+            score=a["score"],
+            total=a["total"],
+            percentage=round((a["score"] / a["total"]) * 100, 2) if a["total"] else 0.0,
+            submitted_at=a["submitted_at"],
         )
-        for attempt, user, course in rows
+        for a in page_rows
     ]
     return items, total
 
 
-def delete_game_attempt_admin(db: Session, attempt_id: int) -> None:
-    attempt = db.get(GameAttempt, attempt_id)
-    if attempt is None:
+def delete_game_attempt_admin(db: Store, attempt_id: int) -> None:
+    if db.get(GAME_ATTEMPTS, attempt_id) is None:
         raise AppError(404, "Game attempt not found")
-    db.delete(attempt)
-    db.commit()
+    db.delete(GAME_ATTEMPTS, attempt_id)

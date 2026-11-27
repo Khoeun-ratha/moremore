@@ -8,7 +8,7 @@
 class AppConfig {
   static const apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://moremore-backend.onrender.com/api/v1',
+    defaultValue: 'https://more-more-a4ee3.web.app/api/v1',
   );
 
   /// The production backend runs on a free tier that sleeps when idle and can

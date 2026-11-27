@@ -1,0 +1,9 @@
+{
+  "name": "moremore-firebase-tools",
+  "private": true,
+  "type": "module",
+  "description": "One-off admin tools that talk to Firebase with the client SDK (no server, free plan).",
+  "dependencies": {
+    "firebase": "12.19.0"
+  }
+}

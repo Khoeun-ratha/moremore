@@ -1,30 +1,17 @@
-import { AxiosError } from 'axios'
+import { FirebaseError } from 'firebase/app'
+import { AppError } from '../firebase'
 
-/**
- * Backend errors come back either as `{"error": "message"}` (app AppError)
- * or FastAPI's default `{"detail": ...}` (validation errors, HTTPException).
- * Mirrors mobile/lib/api/api_error.dart's extractErrorMessage so admin
- * Create/Edit flows surface the real reason instead of a static string.
- */
+/** Turns data-layer errors into the message the admin sees. */
 export function extractErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof AxiosError) {
-    const data = error.response?.data
-    if (data && typeof data === 'object') {
-      const err = (data as Record<string, unknown>).error
-      if (typeof err === 'string') return err
-
-      const detail = (data as Record<string, unknown>).detail
-      if (typeof detail === 'string') return detail
-      if (Array.isArray(detail) && detail.length > 0) {
-        const first = detail[0]
-        if (first && typeof first === 'object' && typeof (first as Record<string, unknown>).msg === 'string') {
-          return (first as Record<string, unknown>).msg as string
-        }
-      }
+  if (error instanceof AppError) return error.message
+  if (error instanceof FirebaseError) {
+    if (error.code === 'permission-denied' || error.code === 'firestore/permission-denied') {
+      return 'You are not authorized to do that.'
     }
-    if (error.code === 'ECONNABORTED' || error.message === 'Network Error') {
+    if (error.code === 'unavailable' || error.code === 'auth/network-request-failed') {
       return 'Could not reach the server. Check your connection and try again.'
     }
+    if (error.code === 'auth/too-many-requests') return 'Too many attempts. Please try again later.'
   }
   return fallback
 }

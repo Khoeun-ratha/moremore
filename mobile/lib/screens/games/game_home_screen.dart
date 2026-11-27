@@ -10,6 +10,7 @@ import '../../state/auth_store.dart';
 import '../../state/learning_events.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/error_view.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/game_entry_card.dart';
 import '../../widgets/stat_tile.dart';
 
@@ -84,7 +85,19 @@ class _GameHomeScreenState extends State<GameHomeScreen> {
   }
 
   Widget _buildBody() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return const SkeletonList(
+        children: [
+          SkeletonCard(height: 120, child: SizedBox.expand()),
+          SizedBox(height: 14),
+          SkeletonCard(height: 96, child: SizedBox.expand()),
+          SizedBox(height: 14),
+          ProgressCardSkeleton(),
+          ProgressCardSkeleton(),
+          ProgressCardSkeleton(),
+        ],
+      );
+    }
     if (_error != null) return ErrorView(message: _error!, onRetry: _load);
 
     final tr = context.tr;

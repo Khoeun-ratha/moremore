@@ -2,7 +2,8 @@
 catalog: 30 courses across a dozen categories, each with several lessons,
 and a quiz on every lesson.
 
-Leaves users, auth tokens, and feedback untouched. Reuses whatever files are
+Writes to the configured Firestore project. Leaves users, sessions, and
+feedback untouched. Reuses whatever files are
 already sitting in media/{videos,pdfs} for lesson attachments, and copies each
 course's hand-picked cover art from mobile/assets/image/ into media/images/ —
 no URLs are invented.
@@ -23,12 +24,21 @@ Run from backend/, with the venv active:
 import shutil
 from pathlib import Path
 
-from sqlalchemy import text
-
-from app.db.session import SessionLocal
-from app.models.course import Course, Lesson
-from app.models.quiz import Choice, Question, Quiz
-from app.models.user import User, UserRole
+from app.db.store import get_store
+from app.models import (
+    CERTIFICATES,
+    COURSES,
+    GAME_ATTEMPTS,
+    LESSON_PROGRESS,
+    LESSONS,
+    QUIZ_ATTEMPTS,
+    QUIZZES,
+    REVIEWS,
+    USERS,
+)
+from app.models.user import ADMIN_TIER
+from app.schemas.quiz import ChoiceCreate, QuestionCreate, QuizCreate
+from app.services import catalog_service
 
 # Cover art lives in the mobile app's own asset bundle (one hand-picked image
 # per course, added there for design purposes) — reused here as the course's
@@ -340,7 +350,7 @@ CATEGORY_QUESTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
 }
 
 # (title, category, level, [(lesson_title, topic_phrase), ...])
-COURSES: list[tuple[str, str, str, list[tuple[str, str]]]] = [
+COURSES_SPEC: list[tuple[str, str, str, list[tuple[str, str]]]] = [
     (
         "Introduction to Python Programming",
         "Programming",
@@ -676,35 +686,83 @@ COURSES: list[tuple[str, str, str, list[tuple[str, str]]]] = [
 ]
 
 
-def recall_question(lesson_title: str, topic_phrase: str, sibling_phrases: list[str]) -> Question:
+def _sentence_case(text: str) -> str:
+    # Not str.capitalize(): that lowercases the rest, turning "DOM" into "dom".
+    return text[:1].upper() + text[1:]
+
+
+def recall_question(lesson_title: str, topic_phrase: str, sibling_phrases: list[str]) -> QuestionCreate:
     """'What did this lesson cover?' — distractors are real topic phrases
     from sibling lessons in the same course, never generic filler."""
     wrong = sibling_phrases[:3]
-    choices = [Choice(text=topic_phrase.capitalize(), is_correct=True)] + [
-        Choice(text=w.capitalize(), is_correct=False) for w in wrong
+    choices = [ChoiceCreate(text=_sentence_case(topic_phrase), is_correct=True)] + [
+        ChoiceCreate(text=_sentence_case(w), is_correct=False) for w in wrong
     ]
-    return Question(
+    return QuestionCreate(
         text=f'What does the lesson "{lesson_title}" primarily cover?',
         order_index=0,
         choices=choices,
     )
 
 
-def category_question(category: str, index: int) -> Question:
+def category_question(category: str, index: int) -> QuestionCreate:
     pool = CATEGORY_QUESTIONS[category]
     text_, correct, wrong = pool[index % len(pool)]
-    choices = [Choice(text=correct, is_correct=True)] + [Choice(text=w, is_correct=False) for w in wrong]
-    return Question(text=text_, order_index=1, choices=choices)
+    choices = [ChoiceCreate(text=correct, is_correct=True)] + [ChoiceCreate(text=w, is_correct=False) for w in wrong]
+    return QuestionCreate(text=text_, order_index=1, choices=choices)
 
 
-def build_courses(created_by: int) -> list[Course]:
-    courses: list[Course] = []
-    for c_idx, (title, category, level, lesson_specs) in enumerate(COURSES):
+def describe(level: str, phrases: list[str], lesson_count: int) -> str:
+    """e.g. "An intermediate course covering variables, functions and screens, and more — 4 lessons ..."."""
+    topics = [p.split(" and ")[0].rstrip(", ") for p in phrases[:3]]
+    article = "An" if level[0] in "aeiou" else "A"
+    return (
+        f"{article} {level} course covering {', '.join(topics)}, and more — "
+        f"{lesson_count} lessons with a quiz on every one."
+    )
+
+
+def main() -> None:
+    db = get_store()
+    admins = sorted((u for u in db.all(USERS) if u["role"] in ADMIN_TIER), key=lambda u: u["id"])
+    if not admins:
+        raise SystemExit("No admin/super_admin user found — create one first (python create_admin.py).")
+    admin = admins[0]
+    print(f"Using created_by = {admin['id']} ({admin['email']})")
+
+    for coll in (QUIZ_ATTEMPTS, GAME_ATTEMPTS, LESSON_PROGRESS, QUIZZES, CERTIFICATES, REVIEWS, LESSONS, COURSES):
+        removed = db.delete_where(coll)
+        print(f"  cleared {coll}: {removed} docs")
+
+    lesson_count = question_count = 0
+    for c_idx, (title, category, level, lesson_specs) in enumerate(COURSES_SPEC):
         phrases = [phrase for _, phrase in lesson_specs]
-        lessons: list[Lesson] = []
+        course = catalog_service.create_course(
+            db,
+            {
+                "title": title,
+                "description": describe(level, phrases, len(lesson_specs)),
+                "category": category,
+                "level": level,
+                "cover_image_url": cover_image_url_for(title),
+            },
+            created_by=admin["id"],
+        )
+        video_url, pdf_url = COURSE_RESOURCES[title]
         for l_idx, (lesson_title, topic_phrase) in enumerate(lesson_specs):
             siblings = [p for i, p in enumerate(phrases) if i != l_idx]
-            quiz = Quiz(
+            lesson = catalog_service.create_lesson(
+                db,
+                course["id"],
+                {
+                    "order_index": l_idx,
+                    "title": lesson_title,
+                    "content": f"In this lesson, you'll learn about {topic_phrase}.",
+                    "video_url": video_url,
+                    "file_url": pdf_url,
+                },
+            )
+            quiz = QuizCreate(
                 title=f"{lesson_title} Quiz",
                 passing_score=70 if level != "advanced" else 75,
                 questions=[
@@ -712,103 +770,12 @@ def build_courses(created_by: int) -> list[Course]:
                     category_question(category, c_idx + l_idx),
                 ],
             )
-            video_url, pdf_url = COURSE_RESOURCES[title]
-            lessons.append(
-                Lesson(
-                    order_index=l_idx,
-                    title=lesson_title,
-                    content=f"In this lesson, you'll learn about {topic_phrase}.",
-                    video_url=video_url,
-                    file_url=pdf_url,
-                    quiz=quiz,
-                )
-            )
-        courses.append(
-            Course(
-                title=title,
-                description=(
-                    f"A {level} course covering {', '.join(p.split(' and ')[0] for p in phrases[:3])}, "
-                    f"and more — {len(lessons)} lessons with a quiz on every one."
-                ),
-                category=category,
-                level=level,
-                cover_image_url=cover_image_url_for(title),
-                created_by=created_by,
-                lessons=lessons,
-            )
-        )
-    return courses
+            catalog_service.create_quiz(db, lesson["id"], quiz)
+            lesson_count += 1
+            question_count += len(quiz.questions)
+        print(f"  + {title}")
 
-
-def main() -> None:
-    db = SessionLocal()
-    try:
-        admin = (
-            db.query(User)
-            .filter(User.role.in_([UserRole.admin, UserRole.super_admin]))
-            .order_by(User.id)
-            .first()
-        )
-        if admin is None:
-            raise SystemExit("No admin/super_admin user found — create one first.")
-
-        print(f"Using created_by = {admin.id} ({admin.email})")
-
-        for table in (
-            "quiz_attempt_answers",
-            "quiz_attempts",
-            "game_attempts",
-            "lesson_progress",
-            "choices",
-            "questions",
-            "quizzes",
-            "certificates",
-            "course_reviews",
-            "lessons",
-            "courses",
-        ):
-            result = db.execute(text(f"DELETE FROM {table}"))
-            print(f"  cleared {table}: {result.rowcount} rows")
-        db.commit()
-
-        for table in (
-            "courses",
-            "lessons",
-            "quizzes",
-            "questions",
-            "choices",
-            "certificates",
-            "course_reviews",
-            "quiz_attempts",
-            "quiz_attempt_answers",
-            "game_attempts",
-            "lesson_progress",
-        ):
-            db.execute(text(f"ALTER TABLE {table} AUTO_INCREMENT = 1"))
-        db.commit()
-
-        courses = build_courses(admin.id)
-        db.add_all(courses)
-        db.commit()
-
-        lesson_count = sum(len(c.lessons) for c in courses)
-        quiz_count = sum(1 for c in courses for l in c.lessons if l.quiz is not None)
-        question_count = sum(
-            len(l.quiz.questions) for c in courses for l in c.lessons if l.quiz is not None
-        )
-        choice_count = sum(
-            len(qn.choices)
-            for c in courses
-            for l in c.lessons
-            if l.quiz is not None
-            for qn in l.quiz.questions
-        )
-        print(
-            f"\nSeeded {len(courses)} courses, {lesson_count} lessons, "
-            f"{quiz_count} quizzes, {question_count} questions, {choice_count} choices."
-        )
-    finally:
-        db.close()
+    print(f"\nSeeded {len(COURSES_SPEC)} courses, {lesson_count} lessons and quizzes, {question_count} questions.")
 
 
 if __name__ == "__main__":

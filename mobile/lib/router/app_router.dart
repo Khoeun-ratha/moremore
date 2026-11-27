@@ -67,7 +67,7 @@ GoRouter buildAppRouter(AuthStore authStore) {
           child: const ForgotPasswordScreen(),
         ),
       ),
-      // The four tab routes below are switched via IndexedStack inside HomeShell,
+      // The five tab routes below are switched via IndexedStack inside HomeShell,
       // not pushed — they intentionally have no page transition of their own so
       // tapping a bottom-nav tab feels instant, matching standard tab-bar UX.
       StatefulShellRoute.indexedStack(
@@ -87,6 +87,14 @@ GoRouter buildAppRouter(AuthStore authStore) {
               GoRoute(
                 path: '/courses',
                 builder: (context, state) => const CourseListScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/games',
+                builder: (context, state) => const GameHomeScreen(),
               ),
             ],
           ),
@@ -188,13 +196,6 @@ GoRouter buildAppRouter(AuthStore authStore) {
           child: QuizAttemptScreen(
             attemptId: int.parse(state.pathParameters['id']!),
           ),
-        ),
-      ),
-      GoRoute(
-        path: '/games',
-        pageBuilder: (context, state) => buildPageWithTransition(
-          state: state,
-          child: const GameHomeScreen(),
         ),
       ),
       GoRoute(

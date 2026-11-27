@@ -1,43 +1,15 @@
+# Runs the API against the Firebase project configured in .env.
+# Put your service-account key at backend/firebase-service-account.json (git-ignored).
 services:
-  postgres:
-    image: postgres:16
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: learning_platform
-      POSTGRES_USER: learning_user
-      POSTGRES_PASSWORD: learning_pass
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U learning_user -d learning_platform"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   backend:
     build: .
     restart: unless-stopped
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql://learning_user:learning_pass@postgres:5432/learning_platform
+      FIREBASE_CREDENTIALS_PATH: /app/firebase-service-account.json
     ports:
       - "8000:8000"
     volumes:
       - ./media:/app/media
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  adminer:
-    image: adminer
-    restart: unless-stopped
-    ports:
-      - "8080:8080"
-    depends_on:
-      - postgres
-
-volumes:
-  postgres_data:
+      - ./firebase-service-account.json:/app/firebase-service-account.json:ro
