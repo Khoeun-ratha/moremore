@@ -38,7 +38,7 @@ String genderLabel(Translations t, Gender gender) => switch (gender) {
 };
 
 class AppUser {
-  final int id;
+  final String id;
   final String email;
   final String? phone;
   final String fullName;
@@ -61,7 +61,7 @@ class AppUser {
   });
 
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
-    id: json['id'] as int,
+    id: json['id'] as String,
     email: json['email'] as String,
     phone: json['phone'] as String?,
     fullName: json['full_name'] as String,

@@ -15,7 +15,7 @@ import 'quiz_result_screen.dart';
 class QuizAttemptScreen extends StatefulWidget {
   const QuizAttemptScreen({super.key, required this.attemptId});
 
-  final int attemptId;
+  final String attemptId;
 
   @override
   State<QuizAttemptScreen> createState() => _QuizAttemptScreenState();

@@ -113,7 +113,7 @@ async function handleSubmit() {
   width: 52px;
   height: 52px;
   border-radius: 8px;
-  background: #0f62fe;
+  background: var(--brand-500);
   animation: logo-float 4s ease-in-out infinite;
   color: #fff;
   font-weight: 700;

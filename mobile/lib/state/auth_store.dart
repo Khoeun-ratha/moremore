@@ -1,72 +1,104 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import '../api/firebase_db.dart';
 import '../config.dart';
 import '../models/user.dart';
-import 'token_storage.dart';
 
 /// Thrown by [AuthStore.register] when the account was created successfully
-/// but the automatic follow-up login failed — a distinct case from
+/// but loading it right afterwards failed — a distinct case from
 /// registration itself failing, since the account genuinely exists.
 class RegisteredButLoginFailedException implements Exception {
   const RegisteredButLoginFailedException();
 }
 
-/// Holds the current session (tokens + profile) and drives auth calls.
-///
-/// Deliberately uses its own bare [Dio] instance (no interceptors) for
-/// login/register/refresh/logout so those calls can never recurse into the
-/// main API client's 401-refresh interceptor. Mirrors admin/src/stores/auth.ts.
+/// Holds the current session and drives auth calls through Firebase
+/// Authentication; the profile lives in Firestore at `users/{uid}` and
+/// `phones/{phone}` maps a phone number to its account (unique, and what
+/// lets people sign in with a phone number). Mirrors admin/src/stores/auth.ts.
 class AuthStore extends ChangeNotifier {
-  /// [bareClient] is for tests only; the app always uses the default.
-  AuthStore({@visibleForTesting Dio? bareClient})
-    : _bare =
-          bareClient ??
-          Dio(
-            BaseOptions(
-              baseUrl: AppConfig.apiBaseUrl,
-              // Generous enough for a free-tier host waking from sleep, but never
-              // leaves the user staring at a spinner forever on a dead network.
-              connectTimeout: AppConfig.connectTimeout,
-              receiveTimeout: AppConfig.receiveTimeout,
-            ),
-          );
-
-  final Dio _bare;
-  final _tokenStorage = TokenStorage();
-
-  String? accessToken;
-  String? refreshToken;
   AppUser? user;
   bool _restoring = true;
 
-  /// Shared in-flight refresh future — set/read by the API client's 401
-  /// interceptor so concurrent 401s trigger exactly one `/auth/refresh` call.
-  Future<String>? refreshInFlight;
-
-  bool get isAuthenticated => accessToken != null && user != null;
+  bool get isAuthenticated => firebaseAuth.currentUser != null && user != null;
   bool get isRestoring => _restoring;
 
-  Future<void> _persist() async {
-    if (accessToken != null && refreshToken != null) {
-      await _tokenStorage.write(accessToken!, refreshToken!);
-    } else {
-      await _tokenStorage.clear();
-    }
+  DocumentReference<Map<String, dynamic>> _profileRef(String uid) =>
+      db.collection('users').doc(uid);
+
+  static AppUser _toUser(Map<String, dynamic> data) => AppUser.fromJson({
+    'id': data['id'],
+    'email': data['email'] ?? '',
+    'phone': data['phone'],
+    'full_name': data['full_name'] ?? '',
+    'gender': data['gender'],
+    'avatar_url': data['avatar_url'],
+    'role': data['role'] ?? 'user',
+    'is_active': data['is_active'] != false,
+    'created_at': iso(data['created_at']),
+  });
+
+  /// Email for a sign-in [identifier] that may be an email or a phone number.
+  /// Null when no account uses that phone number.
+  Future<String?> _emailFor(String identifier) async {
+    final id = identifier.trim();
+    if (id.contains('@')) return id;
+    if (id.isEmpty || id.contains('/')) return null;
+    final phone = await db.collection('phones').doc(id).get();
+    return phone.data()?['email'] as String?;
   }
 
   /// [identifier] may be either the account's email address or phone number.
   Future<void> login(String identifier, String password) async {
-    final response = await _bare.post<Map<String, dynamic>>(
-      '/auth/login',
-      data: FormData.fromMap({'username': identifier, 'password': password}),
-      options: Options(contentType: Headers.formUrlEncodedContentType),
+    final email = await _emailFor(identifier);
+    if (email == null) {
+      throw const AppException(
+        'Incorrect email/phone or password',
+        key: 'invalidCredentials',
+      );
+    }
+    await firebaseAuth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
     );
-    final tokens = TokenPair.fromJson(response.data!);
-    accessToken = tokens.accessToken;
-    refreshToken = tokens.refreshToken;
-    await _persist();
+    await _loadProfileOrSignOut();
+  }
+
+  /// Loads the signed-in account's profile; signs out (and says why) when
+  /// it is missing or deactivated, since the rules would deny everything.
+  Future<void> _loadProfileOrSignOut() async {
     await fetchCurrentUser();
+    final profile = user;
+    if (profile == null) {
+      await logout();
+      throw const AppException('This account no longer exists');
+    }
+    if (!profile.isActive) {
+      await logout();
+      throw const AppException(
+        'Account is disabled',
+        key: 'accountDisabled',
+      );
+    }
+    await _syncEmail();
+  }
+
+  /// After a confirmed email change (see [updateProfile]) the sign-in email
+  /// differs from the profile's copy; bring the profile in line.
+  Future<void> _syncEmail() async {
+    final authEmail = firebaseAuth.currentUser?.email;
+    final profile = user;
+    if (authEmail == null || profile == null || authEmail == profile.email) {
+      return;
+    }
+    try {
+      await _profileRef(profile.id).update({'email': authEmail});
+      await fetchCurrentUser();
+    } catch (_) {
+      // Not critical: retried on the next sign-in.
+    }
   }
 
   Future<void> register(
@@ -75,200 +107,216 @@ class AuthStore extends ChangeNotifier {
     String password,
     String fullName,
   ) async {
-    await _bare.post<Map<String, dynamic>>(
-      '/auth/register',
-      data: {
-        'email': email,
-        'phone': phone,
-        'password': password,
-        'full_name': fullName,
-      },
+    phone = phone.trim();
+    if ((await db.collection('phones').doc(phone).get()).exists) {
+      throw const AppException(
+        'Phone number already registered',
+        key: 'phoneAlreadyRegistered',
+      );
+    }
+    final credential = await firebaseAuth.createUserWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
     );
+    final account = credential.user!;
     try {
-      await login(email, password);
+      // One batch, so the phone is claimed exactly when the profile exists
+      // (the rules check both together).
+      final batch = db.batch()
+        ..set(db.collection('phones').doc(phone), {
+          'uid': account.uid,
+          'email': account.email,
+        })
+        ..set(_profileRef(account.uid), {
+          'id': account.uid,
+          'email': account.email,
+          'phone': phone,
+          'full_name': fullName.trim(),
+          'role': 'user',
+          'is_active': true,
+          'gender': null,
+          'avatar_url': null,
+          'created_at': FieldValue.serverTimestamp(),
+        });
+      await batch.commit();
     } catch (e) {
-      // The account now genuinely exists server-side — a transient failure
-      // here (e.g. a dropped connection right after registering) must not
-      // be shown as "registration failed" or the user is stuck retrying
-      // into a 409 "already registered". Signal it distinctly so the UI
-      // can send them to log in instead.
+      // Don't leave a sign-in with no profile behind (it could never be
+      // used, and would block this email from registering again).
+      try {
+        await account.delete();
+      } catch (_) {}
+      await firebaseAuth.signOut();
+      rethrow;
+    }
+    try {
+      await fetchCurrentUser();
+      if (user == null) throw StateError('Profile not readable yet');
+    } catch (_) {
       throw const RegisteredButLoginFailedException();
     }
   }
 
-  /// Runs an authenticated call on the bare client. These calls bypass the
-  /// main API client's interceptor, so they do their own one-shot refresh:
-  /// on a 401 the (45-minute) access token is renewed with the refresh token
-  /// and the call is retried once, instead of failing a profile edit just
-  /// because the app sat open for a while.
-  Future<Response<T>> _authed<T>(
-    Future<Response<T>> Function(Options options) call,
-  ) async {
-    try {
-      return await call(_bearer());
-    } on DioException catch (e) {
-      if (e.response?.statusCode != 401 || refreshToken == null) rethrow;
-      refreshInFlight ??= refresh().whenComplete(() => refreshInFlight = null);
-      await refreshInFlight;
-      return call(_bearer());
-    }
-  }
-
-  Options _bearer() =>
-      Options(headers: {'Authorization': 'Bearer $accessToken'});
-
   Future<void> fetchCurrentUser() async {
-    final response = await _authed(
-      (options) =>
-          _bare.get<Map<String, dynamic>>('/auth/me', options: options),
-    );
-    user = AppUser.fromJson(response.data!);
+    final uid = firebaseAuth.currentUser?.uid;
+    if (uid == null) {
+      user = null;
+    } else {
+      final snap = await _profileRef(uid).get();
+      final data = snap.data();
+      user = data == null ? null : _toUser(data);
+    }
     notifyListeners();
   }
 
-  Future<void> updateProfile({
+  /// Saves the profile. Changing the email doesn't happen right away: Firebase
+  /// emails a confirmation link to the new address and the change applies
+  /// once it is clicked. Returns true when such a link was sent.
+  Future<bool> updateProfile({
     required String fullName,
     required String email,
     String? phone,
     Gender? gender,
   }) async {
-    final response = await _authed(
-      (options) => _bare.patch<Map<String, dynamic>>(
-        '/auth/me',
-        data: {
-          'full_name': fullName,
-          'email': email,
-          'phone': (phone == null || phone.isEmpty) ? null : phone,
-          'gender': gender == null ? null : genderToJson(gender),
-        },
-        options: options,
-      ),
-    );
-    user = AppUser.fromJson(response.data!);
-    notifyListeners();
+    final profile = user;
+    final account = firebaseAuth.currentUser;
+    if (profile == null || account == null) {
+      throw const AppException('Not signed in');
+    }
+    final newPhone = phone?.trim() ?? '';
+    final batch = db.batch();
+    final updates = <String, Object?>{
+      'full_name': fullName.trim(),
+      'gender': gender == null ? null : genderToJson(gender),
+    };
+    if (newPhone.isNotEmpty && newPhone != profile.phone) {
+      final taken = await db.collection('phones').doc(newPhone).get();
+      if (taken.exists && taken.data()?['uid'] != profile.id) {
+        throw const AppException(
+          'Phone number already registered',
+          key: 'phoneAlreadyRegistered',
+        );
+      }
+      batch.set(db.collection('phones').doc(newPhone), {
+        'uid': profile.id,
+        'email': account.email,
+      });
+      final oldPhone = profile.phone;
+      if (oldPhone != null && oldPhone.isNotEmpty) {
+        batch.delete(db.collection('phones').doc(oldPhone));
+      }
+      updates['phone'] = newPhone;
+    }
+    batch.update(_profileRef(profile.id), updates);
+    await batch.commit();
+
+    var verificationSent = false;
+    final newEmail = email.trim();
+    if (newEmail.isNotEmpty &&
+        newEmail.toLowerCase() != (account.email ?? '').toLowerCase()) {
+      await account.verifyBeforeUpdateEmail(newEmail);
+      verificationSent = true;
+    }
+    await fetchCurrentUser();
+    return verificationSent;
   }
 
+  /// Firebase Storage needs the paid plan, so photos go to Cloudinary's free
+  /// tier with an unsigned upload preset (same as the admin panel), when the
+  /// app was built with CLOUDINARY_CLOUD_NAME / CLOUDINARY_UPLOAD_PRESET.
   Future<void> updateAvatar(String filePath) async {
-    // A FormData body can only be sent once, so it is rebuilt for a retry.
-    Future<FormData> buildForm() async => FormData.fromMap({
-      'file': await MultipartFile.fromFile(
-        filePath,
-        filename: filePath.split(RegExp(r'[\\/]')).last,
-      ),
-    });
-    final response = await _authed(
-      (options) async => _bare.post<Map<String, dynamic>>(
-        '/auth/me/avatar',
-        data: await buildForm(),
-        options: options,
-      ),
+    final profile = user;
+    if (profile == null) throw const AppException('Not signed in');
+    if (!AppConfig.cloudinaryConfigured) {
+      throw const AppException(
+        'Photo upload is not available yet',
+        key: 'avatarUploadUnavailable',
+      );
+    }
+    final response = await Dio().post<Map<String, dynamic>>(
+      'https://api.cloudinary.com/v1_1/${AppConfig.cloudinaryCloudName}/image/upload',
+      data: FormData.fromMap({
+        'file': await MultipartFile.fromFile(
+          filePath,
+          filename: filePath.split(RegExp(r'[\\/]')).last,
+        ),
+        'upload_preset': AppConfig.cloudinaryUploadPreset,
+        'folder': 'moremore/avatars',
+      }),
     );
-    user = AppUser.fromJson(response.data!);
-    notifyListeners();
+    final url = response.data?['secure_url'] as String?;
+    if (url == null) throw const AppException('Upload failed');
+    await _profileRef(profile.id).update({'avatar_url': url});
+    await fetchCurrentUser();
   }
 
   Future<void> changePassword(
     String currentPassword,
     String newPassword,
   ) async {
-    await _authed(
-      (options) => _bare.post<void>(
-        '/auth/change-password',
-        data: {
-          'current_password': currentPassword,
-          'new_password': newPassword,
-        },
-        options: options,
-      ),
-    );
+    final account = firebaseAuth.currentUser;
+    final email = account?.email;
+    if (account == null || email == null) {
+      throw const AppException('Not signed in');
+    }
+    try {
+      await account.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: email, password: currentPassword),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (const [
+        'wrong-password',
+        'invalid-credential',
+        'invalid-login-credentials',
+      ].contains(e.code)) {
+        throw const AppException(
+          'Current password is incorrect',
+          key: 'currentPasswordIncorrect',
+        );
+      }
+      rethrow;
+    }
+    await account.updatePassword(newPassword);
   }
 
-  /// Called by the API client's 401 interceptor. Returns the new access token.
-  Future<String> refresh() async {
-    if (refreshToken == null) throw StateError('No refresh token available');
-    final response = await _bare.post<Map<String, dynamic>>(
-      '/auth/refresh',
-      data: {'refresh_token': refreshToken},
-    );
-    final tokens = TokenPair.fromJson(response.data!);
-    accessToken = tokens.accessToken;
-    refreshToken = tokens.refreshToken;
-    await _persist();
-    return tokens.accessToken;
-  }
-
-  /// Returns the OTP itself when the backend has no real SMS provider
-  /// configured, so local/dev testing can show it in the UI directly instead
-  /// of requiring access to the server log. Always null in a real deployment.
-  Future<String?> forgotPassword(String phone) async {
-    final response = await _bare.post<Map<String, dynamic>>(
-      '/auth/forgot-password',
-      data: {'phone': phone},
-    );
-    return response.data?['dev_code'] as String?;
-  }
-
-  Future<void> verifyResetCode(String phone, String code) async {
-    await _bare.post<void>(
-      '/auth/verify-reset-code',
-      data: {'phone': phone, 'code': code},
-    );
-  }
-
-  Future<void> resetPassword(
-    String phone,
-    String code,
-    String newPassword,
-  ) async {
-    await _bare.post<void>(
-      '/auth/reset-password',
-      data: {'phone': phone, 'code': code, 'new_password': newPassword},
-    );
+  /// Emails a password-reset link to the account behind [identifier] (email
+  /// or phone). Succeeds silently for unknown accounts, so it can't be used
+  /// to find out who is registered.
+  Future<void> sendPasswordReset(String identifier) async {
+    final email = await _emailFor(identifier);
+    if (email == null) return;
+    try {
+      await firebaseAuth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') return;
+      rethrow;
+    }
   }
 
   Future<void> logout() async {
-    final token = refreshToken;
-    accessToken = null;
-    refreshToken = null;
     user = null;
-    await _persist();
+    await firebaseAuth.signOut();
     notifyListeners();
-    if (token != null) {
-      try {
-        await _bare.post('/auth/logout', data: {'refresh_token': token});
-      } catch (_) {
-        // best-effort; token is already cleared client-side
-      }
-    }
   }
 
-  /// Restores the current-user profile from a persisted token on app startup.
+  /// Restores the session Firebase kept from the last launch.
   Future<void> restoreSession() async {
-    final stored = await _tokenStorage.read();
-    if (stored != null) {
-      accessToken = stored.$1;
-      refreshToken = stored.$2;
-      try {
-        // Refreshes transparently if the stored access token has expired,
-        // so reopening the app after 45+ minutes keeps the user signed in.
-        await fetchCurrentUser();
-      } on DioException catch (e) {
-        final status = e.response?.statusCode;
-        if (status == 401 || status == 403) {
-          // The session is genuinely over (refresh token expired/revoked,
-          // or the account was disabled).
-          await logout();
-        } else {
-          // Offline or server unreachable: show the login screen for now but
-          // keep the stored tokens, so the next launch can still restore.
-          accessToken = null;
-          refreshToken = null;
+    try {
+      final account = await firebaseAuth.authStateChanges().first;
+      if (account != null) {
+        try {
+          await _loadProfileOrSignOut();
+        } on AppException {
+          // Missing or deactivated: already signed out.
+        } catch (e) {
+          debugPrint('[auth] restore failed: $e');
+          // Offline: show the login screen for now but keep the Firebase
+          // session, so the next launch can still restore it.
+          user = null;
         }
-      } catch (_) {
-        await logout();
       }
+    } finally {
+      _restoring = false;
+      notifyListeners();
     }
-    _restoring = false;
-    notifyListeners();
   }
 }

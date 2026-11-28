@@ -1,9 +1,10 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import 'api/api_client.dart';
 import 'api/api_services.dart';
+import 'firebase_options.dart';
 import 'l10n/translations.dart';
 import 'router/app_router.dart';
 import 'screens/splash/splash_screen.dart';
@@ -13,7 +14,9 @@ import 'state/locale_store.dart';
 import 'theme/app_theme.dart';
 import 'widgets/animated_app_background.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const LearningPlatformApp());
 }
 
@@ -29,14 +32,9 @@ class LearningPlatformApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => Translations()),
         ChangeNotifierProvider(create: (_) => LearningEvents()),
       ],
-      child: Builder(
-        builder: (context) {
-          final authStore = context.read<AuthStore>();
-          return Provider<ApiServices>(
-            create: (_) => ApiServices(buildApiClient(authStore)),
-            child: const _AppRoot(),
-          );
-        },
+      child: Provider<ApiServices>(
+        create: (_) => ApiServices(),
+        child: const _AppRoot(),
       ),
     );
   }

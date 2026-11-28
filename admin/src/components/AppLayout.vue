@@ -269,7 +269,7 @@ async function handleLogout() {
   width: 36px;
   height: 36px;
   border-radius: 11px;
-  background: #0f62fe;
+  background: var(--brand-500);
   transition: transform 0.4s var(--ease-out);
   color: #fff;
   font-weight: 800;
@@ -381,7 +381,7 @@ async function handleLogout() {
   bottom: 10px;
   width: 4px;
   border-radius: 0 4px 4px 0;
-  background: #0f62fe;
+  background: var(--brand-500);
   animation: indicator-in 0.3s var(--ease-out);
 }
 
@@ -446,7 +446,7 @@ async function handleLogout() {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #0f62fe;
+  background: var(--brand-500);
   color: #fff;
   font-size: 13px;
   font-weight: 700;

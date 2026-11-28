@@ -1,28 +1,15 @@
 <script setup lang="ts">
-// Fixed, decorative backdrop shared by every page (mounted once in App.vue).
-// Pure CSS animation on transform/opacity only, so it stays on the GPU and
-// never triggers layout. Freezes under prefers-reduced-motion.
-const sparkles = Array.from({ length: 14 }, (_, i) => ({
-  left: `${(i * 61.8 * 7.3) % 100}%`,
-  delay: `${-(i * 2.7) % 24}s`,
-  duration: `${18 + (i % 5) * 4}s`,
-  size: `${4 + (i % 3) * 2}px`,
-}))
+// Fixed, decorative "aurora" backdrop shared by every page (mounted once in
+// App.vue): three blurred orbs in brand blue, gold and indigo, colored by the
+// --orb-* tokens in style.css. Animates transform only, so it stays on the
+// GPU and never triggers layout. Freezes under prefers-reduced-motion.
 </script>
 
 <template>
   <div class="bg" aria-hidden="true">
-    <div class="bg__blob bg__blob--violet" />
-    <div class="bg__blob bg__blob--sky" />
-    <div class="bg__blob bg__blob--pink" />
-    <div class="bg__blob bg__blob--mint" />
-    <div class="bg__grid" />
-    <span
-      v-for="(s, i) in sparkles"
-      :key="i"
-      class="bg__sparkle"
-      :style="{ left: s.left, width: s.size, height: s.size, animationDelay: s.delay, animationDuration: s.duration }"
-    />
+    <div class="bg__orb bg__orb--1" />
+    <div class="bg__orb bg__orb--2" />
+    <div class="bg__orb bg__orb--3" />
   </div>
 </template>
 
@@ -36,107 +23,66 @@ const sparkles = Array.from({ length: 14 }, (_, i) => ({
   background: var(--surface-bg);
 }
 
-.bg__blob {
+.bg__orb {
   position: absolute;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.55;
+  border-radius: 9999px;
+  filter: blur(90px);
   will-change: transform;
 }
 
-.bg__blob--violet {
-  width: 52vmax;
-  height: 52vmax;
-  top: -18vmax;
-  left: -14vmax;
-  background: radial-gradient(circle, rgba(var(--brand-rgb), 0.30), transparent 65%);
-  animation: drift-a 26s ease-in-out infinite alternate;
+.bg__orb--1 {
+  width: 46vw;
+  height: 46vw;
+  left: -12vw;
+  top: -14vw;
+  background: var(--orb-1);
+  animation: float-a 22s ease-in-out infinite;
 }
 
-.bg__blob--sky {
-  width: 44vmax;
-  height: 44vmax;
-  top: 10vh;
-  right: -16vmax;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 65%);
-  animation: drift-b 32s ease-in-out infinite alternate;
+.bg__orb--2 {
+  width: 52vw;
+  height: 52vw;
+  left: 26vw;
+  bottom: -30vw;
+  background: var(--orb-2);
+  animation: float-c 26s ease-in-out infinite;
 }
 
-.bg__blob--pink {
-  width: 46vmax;
-  height: 46vmax;
-  bottom: -20vmax;
-  left: 8vw;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.14), transparent 65%);
-  animation: drift-c 29s ease-in-out infinite alternate;
+.bg__orb--3 {
+  width: 40vw;
+  height: 40vw;
+  right: -14vw;
+  top: 22vh;
+  background: var(--orb-3);
+  animation: float-b 24s ease-in-out infinite;
 }
 
-.bg__blob--mint {
-  width: 34vmax;
-  height: 34vmax;
-  bottom: -10vmax;
-  right: 4vw;
-  background: radial-gradient(circle, rgba(var(--brand-rgb), 0.12), transparent 65%);
-  animation: drift-a 35s ease-in-out infinite alternate-reverse;
+@keyframes float-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6vw, 5vh) scale(1.08); }
 }
 
-.bg__grid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(154, 163, 173, 0.07) 1px, transparent 1px);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+@keyframes float-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-7vw, 6vh) scale(1.06); }
 }
 
-.bg__sparkle {
-  position: absolute;
-  bottom: -20px;
-  border-radius: 50%;
-  background: rgba(var(--brand-rgb), 0.22);
-  animation-name: rise;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+@keyframes float-c {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(5vw, -6vh) scale(1.05); }
 }
 
-@keyframes drift-a {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(8vw, 6vh) scale(1.08); }
-  100% { transform: translate(-4vw, 10vh) scale(0.96); }
-}
-
-@keyframes drift-b {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-10vw, 8vh) scale(1.1); }
-  100% { transform: translate(-4vw, -6vh) scale(0.95); }
-}
-
-@keyframes drift-c {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(12vw, -8vh) scale(1.05); }
-  100% { transform: translate(4vw, -2vh) scale(1.1); }
-}
-
-@keyframes rise {
-  0% { transform: translate(0, 0); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translate(24px, -105vh); opacity: 0; }
+/* Phones: bigger, static orbs so the glow still covers a narrow screen. */
+@media (max-width: 640px) {
+  .bg__orb--1 { width: 90vw; height: 90vw; }
+  .bg__orb--2 { width: 100vw; height: 100vw; left: 0; }
+  .bg__orb--3 { width: 80vw; height: 80vw; }
+  .bg__orb { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bg__blob,
-  .bg__sparkle {
+  .bg__orb {
     animation: none;
   }
-  .bg__sparkle {
-    display: none;
-  }
-}
-
-/* Flat background like the reference: decorations are switched off. */
-.bg__blob,
-.bg__grid,
-.bg__sparkle {
-  display: none;
 }
 </style>

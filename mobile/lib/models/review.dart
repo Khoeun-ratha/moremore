@@ -1,7 +1,7 @@
 class Review {
-  final int id;
+  final String id;
   final int courseId;
-  final int userId;
+  final String userId;
   final String reviewerName;
   final int rating;
   final String comment;
@@ -18,9 +18,9 @@ class Review {
   });
 
   factory Review.fromJson(Map<String, dynamic> json) => Review(
-    id: json['id'] as int,
+    id: json['id'] as String,
     courseId: json['course_id'] as int,
-    userId: json['user_id'] as int,
+    userId: json['user_id'] as String,
     reviewerName: json['reviewer_name'] as String,
     rating: json['rating'] as int,
     comment: json['comment'] as String,

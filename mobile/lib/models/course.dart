@@ -5,7 +5,7 @@ class Course {
   final String category;
   final String level;
   final String? coverImageUrl;
-  final int createdBy;
+  final String createdBy;
   final DateTime createdAt;
   final DateTime updatedAt;
   final double? averageRating;
@@ -32,7 +32,7 @@ class Course {
     category: json['category'] as String,
     level: json['level'] as String,
     coverImageUrl: json['cover_image_url'] as String?,
-    createdBy: json['created_by'] as int,
+    createdBy: json['created_by'] as String? ?? '',
     createdAt: DateTime.parse(json['created_at'] as String),
     updatedAt: DateTime.parse(json['updated_at'] as String),
     averageRating: (json['average_rating'] as num?)?.toDouble(),
@@ -65,7 +65,7 @@ class CourseDetail extends Course {
     category: json['category'] as String,
     level: json['level'] as String,
     coverImageUrl: json['cover_image_url'] as String?,
-    createdBy: json['created_by'] as int,
+    createdBy: json['created_by'] as String? ?? '',
     createdAt: DateTime.parse(json['created_at'] as String),
     updatedAt: DateTime.parse(json['updated_at'] as String),
     averageRating: (json['average_rating'] as num?)?.toDouble(),

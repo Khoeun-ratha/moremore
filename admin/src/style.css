@@ -1,33 +1,42 @@
 :root {
   color-scheme: dark;
-  font: 14px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+  font: 14px/1.5 'Inter', 'Kantumruy Pro', system-ui, 'Segoe UI', Roboto, sans-serif;
 
-  /* Dark slate + blue accent (flat, high-contrast admin style). */
+  /* Navy + blue + gold palette, taken from the eCrime GCNP admin's dark theme. */
   --brand-rgb: 15, 98, 254;
-  --brand-50: #111a2b;
-  --brand-100: #14254a;
-  --brand-400: #4589ff;
+  --brand-50: #0b1226;
+  --brand-100: #12224a;
+  --brand-300: #84adff;
+  --brand-400: #4d82ff;
   --brand-500: #0f62fe;
-  --brand-600: #0353e9;
-  --brand-700: #0043ce;
+  --brand-600: #0b4fd6;
+  --brand-700: #0a3fab;
+  --gold: #d4a84b;
 
-  --surface-bg: #0f1216;
-  --surface-card: #171b21;
-  --surface-raised: #1d222a;
-  --surface-input: #12161b;
-  --surface-glass: rgba(23, 27, 33, 0.92);
-  --surface-glass-strong: #171b21;
-  --surface-border: #2b313a;
-  --text-primary: #e6e8eb;
-  --text-secondary: #9aa3ad;
-  --danger: #d92d20;
+  --surface-bg: #040915;
+  --surface-card: #0b1226;
+  --surface-raised: #121b36;
+  --surface-input: #0b1226;
+  --surface-glass: color-mix(in srgb, #0b1226 78%, transparent);
+  --surface-glass-strong: color-mix(in srgb, #0b1226 90%, transparent);
+  --surface-border: #1e2a4d;
+  --text-primary: #f8faff;
+  --text-regular: #d2d9ec;
+  --text-secondary: #9ca8c6;
+  --text-placeholder: #66729a;
+  --danger: #f04438;
 
-  /* Flat surfaces, like the reference: no gradients, no shadows. */
-  --grad-brand: var(--brand-500);
-  --grad-card: var(--surface-card);
+  /* Brand gradient (blue -> gold) and translucent cards over the aurora. */
+  --grad-brand: linear-gradient(135deg, var(--brand-400), var(--gold));
+  --grad-card: var(--surface-glass);
+
+  /* Aurora orbs behind every page (AnimatedBackground.vue). */
+  --orb-1: rgba(30, 70, 190, 0.55);
+  --orb-2: rgba(150, 115, 40, 0.5);
+  --orb-3: rgba(70, 75, 180, 0.55);
 
   --shadow-sm: none;
-  --shadow-md: none;
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.55); /* dialogs only */
 
   --radius-md: 8px;
@@ -40,30 +49,31 @@
   --el-border-radius-base: 8px;
 }
 
-/* Element Plus dark palette, retuned to the slate surfaces above. */
+/* Element Plus dark palette, retuned to the navy surfaces above. */
 html.dark {
   --el-color-primary: var(--brand-500);
-  --el-color-primary-light-3: #0a46b8;
-  --el-color-primary-light-5: #0b3586;
-  --el-color-primary-light-7: #0c2656;
-  --el-color-primary-light-8: #0d1f42;
-  --el-color-primary-light-9: #0e182c;
+  --el-color-primary-light-3: #0b4fd6;
+  --el-color-primary-light-5: #0a3a9a;
+  --el-color-primary-light-7: #0c275f;
+  --el-color-primary-light-8: #0d1f48;
+  --el-color-primary-light-9: #0c1733;
   --el-color-primary-dark-2: var(--brand-400);
+  --el-color-warning: var(--gold);
   --el-color-danger: var(--danger);
   --el-bg-color: var(--surface-card);
   --el-bg-color-page: var(--surface-bg);
   --el-bg-color-overlay: var(--surface-raised);
   --el-fill-color-blank: transparent;
-  --el-fill-color-light: #1a1f26;
-  --el-fill-color-lighter: #161a20;
+  --el-fill-color-light: #121b36;
+  --el-fill-color-lighter: #0f1730;
   --el-border-color: var(--surface-border);
-  --el-border-color-light: #262c34;
-  --el-border-color-lighter: #22272e;
+  --el-border-color-light: #1a2545;
+  --el-border-color-lighter: #16203d;
   --el-text-color-primary: var(--text-primary);
-  --el-text-color-regular: #c9ced4;
+  --el-text-color-regular: var(--text-regular);
   --el-text-color-secondary: var(--text-secondary);
-  --el-text-color-placeholder: #6b7480;
-  --el-mask-color: rgba(8, 10, 13, 0.72);
+  --el-text-color-placeholder: var(--text-placeholder);
+  --el-mask-color: rgba(2, 5, 12, 0.72);
 }
 
 * {
@@ -169,7 +179,7 @@ body {
   --el-table-bg-color: var(--surface-glass-strong);
   --el-table-tr-bg-color: transparent;
   --el-table-header-bg-color: transparent;
-  --el-table-row-hover-bg-color: #1b2028;
+  --el-table-row-hover-bg-color: rgba(var(--brand-rgb), 0.08);
   border-radius: var(--radius-md);
   overflow: hidden;
 }

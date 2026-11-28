@@ -1,15 +1,27 @@
-import 'package:dio/dio.dart';
-
 import '../models/certificate.dart';
+import 'firebase_db.dart';
 
 class CertificatesApi {
-  CertificatesApi(this._dio);
-  final Dio _dio;
-
+  /// The signed-in learner's certificates, newest first.
   Future<List<Certificate>> me() async {
-    final response = await _dio.get<List<dynamic>>('/certificates/me');
-    return response.data!
-        .map((e) => Certificate.fromJson(e as Map<String, dynamic>))
-        .toList();
+    final certs = await db
+        .collection('certificates')
+        .where('user_id', isEqualTo: currentUid)
+        .get();
+    final courses = await db.collection('courses').get();
+    final titles = {
+      for (final c in courses.docs) asInt(c.data()['id']): c.data()['title'],
+    };
+    return [
+      for (final d in certs.docs)
+        if (titles.containsKey(asInt(d.data()['course_id'])))
+          Certificate.fromJson({
+            'id': d.id,
+            'course_id': asInt(d.data()['course_id']),
+            'course_title': titles[asInt(d.data()['course_id'])] ?? '',
+            'certificate_number': d.data()['certificate_number'] ?? '',
+            'issued_at': iso(d.data()['issued_at']),
+          }),
+    ]..sort((a, b) => b.issuedAt.compareTo(a.issuedAt));
   }
 }

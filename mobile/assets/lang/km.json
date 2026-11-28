@@ -14,13 +14,11 @@
   "phoneAlreadyRegistered": "លេខទូរស័ព្ទនេះត្រូវបានចុះឈ្មោះរួចហើយ",
   "currentPasswordIncorrect": "ពាក្យសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវ",
   "resetCodeInvalid": "កូដកំណត់ពាក្យសម្ងាត់ឡើងវិញនេះមិនត្រឹមត្រូវ ឬបានផុតកំណត់ពេល",
-
   "navHome": "ទំព័រដើម",
   "navCourses": "វគ្គសិក្សា",
   "navProgress": "វឌ្ឍនភាព",
   "navProfile": "គណនី",
   "navGame": "ល្បែង",
-
   "loginWelcomeBack": "សូមស្វាគមន៍ការត្រឡប់មកវិញ",
   "loginSubtitle": "ចូលគណនីដើម្បីបន្តការសិក្សា",
   "loginIdentifierLabel": "អ៊ីមែល ឬលេខទូរស័ព្ទ",
@@ -30,7 +28,6 @@
   "forgotPasswordLink": "ភ្លេចពាក្យសម្ងាត់?",
   "loginButton": "ចូលគណនី",
   "loginNoAccount": "មិនទាន់មានគណនីទេ? ចុះឈ្មោះ",
-
   "registerTitle": "បង្កើតគណនីរបស់អ្នក",
   "registerSubtitle": "ចាប់ផ្តើមដំណើរសិក្សារបស់អ្នកថ្ងៃនេះ",
   "fullNameLabel": "ឈ្មោះពេញ",
@@ -47,7 +44,6 @@
   "iAgreeToThe": "ខ្ញុំយល់ព្រមតាម",
   "privacyPolicy": "គោលការណ៍ភាពឯកជន",
   "mustAgreeToPrivacyPolicy": "សូមយល់ព្រមតាមគោលការណ៍ភាពឯកជនដើម្បីបន្ត។",
-
   "forgotTitle": "ភ្លេចពាក្យសម្ងាត់មែនទេ?",
   "forgotSubtitle": "បញ្ចូលលេខទូរស័ព្ទដែលភ្ជាប់ជាមួយគណនីរបស់អ្នក ហើយយើងនឹងផ្ញើលេខកូដផ្ទៀងផ្ទាត់ជូនអ្នក។",
   "sendCode": "ផ្ញើលេខកូដ",
@@ -65,7 +61,6 @@
   "confirmNewPasswordLabel": "បញ្ជាក់ពាក្យសម្ងាត់ថ្មី",
   "resetPasswordButton": "កំណត់ពាក្យសម្ងាត់ឡើងវិញ",
   "passwordResetSuccess": "បានកំណត់ពាក្យសម្ងាត់ឡើងវិញ។ សូមចូលគណនីជាមួយពាក្យសម្ងាត់ថ្មីរបស់អ្នក។",
-
   "greetingMorning": "អរុណសួស្តី",
   "greetingAfternoon": "ទិវាសួស្តី",
   "greetingEvening": "សាយណ្ហសួស្តី",
@@ -85,11 +80,9 @@
   "startLearningSomethingNew": "ចាប់ផ្តើមរៀនអ្វីមួយថ្មី",
   "browseCatalogHint": "រកមើលកាតាឡុកវគ្គសិក្សារបស់យើងដើម្បីស្វែងរកអ្វីដែលអ្នកចូលចិត្ត។",
   "browseCourses": "រកមើលវគ្គសិក្សា",
-
   "coursesTitle": "វគ្គសិក្សា",
   "searchCourses": "ស្វែងរកវគ្គសិក្សា",
   "noCoursesFound": "រកមិនឃើញវគ្គសិក្សាទេ",
-
   "lessonsTab": "មេរៀន",
   "reviewsTab": "ការវាយតម្លៃ",
   "yourProgress": "វឌ្ឍនភាពរបស់អ្នក",
@@ -123,7 +116,6 @@
   "writeAReview": "សរសេរការវាយតម្លៃ",
   "noReviewsYet": "មិនទាន់មានការវាយតម្លៃទេ — ធ្វើជាអ្នកដំបូង។",
   "reviewCount": "{count} ការវាយតម្លៃ",
-
   "aboutThisLesson": "អំពីមេរៀននេះ",
   "resources": "ឯកសារយោង",
   "lessonSlidesResource": "ស្លាយមេរៀន និងមគ្គុទ្ទេសក៍ពណ៌",
@@ -140,7 +132,6 @@
   "retake": "ប្រលងម្ដងទៀត",
   "couldNotOpenFile": "មិនអាចបើកឯកសារនេះបានទេ",
   "couldNotLoadVideo": "មិនអាចផ្ទុកវីដេអូនេះបានទេ",
-
   "quizProgress": "វឌ្ឍនភាពលំហាត់សាកល្បង",
   "questionOfTotal": "សំណួរទី {n} នៃ {total}",
   "multipleChoice": "ជម្រើសច្រើន",
@@ -149,7 +140,6 @@
   "nextQuestion": "សំណួរបន្ទាប់",
   "submitAnswers": "ដាក់ស្នើចម្លើយ",
   "noQuestionsYet": "លំហាត់សាកល្បងនេះមិនទាន់មានសំណួរទេ។",
-
   "quickChallenge": "ល្បែងប្រកួតរហ័ស",
   "quickChallengeSubtitle": "សំណួរចៃដន្យពីអ្វីៗដែលអ្នកកំពុងរៀន",
   "gameTitle": "ល្បែងប្រកួតរហ័ស",
@@ -158,7 +148,6 @@
   "backToHome": "ត្រឡប់ទៅទំព័រដើម",
   "correctFeedback": "ត្រឹមត្រូវ!",
   "incorrectFeedback": "មិនត្រឹមត្រូវទេ — ចម្លើយត្រឹមត្រូវត្រូវបានបន្លិច",
-
   "gameHubTitle": "ល្បែង",
   "gamePlay": "លេង",
   "bestScoreLabel": "ពិន្ទុល្អបំផុត",
@@ -178,7 +167,6 @@
   "removeAttemptMessage": "លុបការប្រកួត Quick Challenge របស់ {name} ឬ? វានឹងលុបចេញពីតារាងចំណាត់ថ្នាក់ផងដែរ ប្រសិនបើវាជាពិន្ទុល្អបំផុតរបស់ពួកគេ។",
   "removeAttemptConfirm": "លុប",
   "attemptRemoved": "បានលុបការប្រកួត",
-
   "quizResultsTitle": "លទ្ធផលលំហាត់សាកល្បង",
   "attemptDetailsTitle": "ព័ត៌មានលម្អិតការសាកល្បង",
   "greatJob": "ធ្វើបានល្អណាស់!",
@@ -199,7 +187,6 @@
   "backToCourses": "ត្រឡប់ទៅវគ្គសិក្សា",
   "retakeQuiz": "ប្រលងម្ដងទៀត",
   "retakeAnywayLink": "ប្រលងម្ដងទៀតទោះជាយ៉ាងណា",
-
   "certificateTitle": "សញ្ញាបត្រ",
   "downloadCertificate": "ទាញយកសញ្ញាបត្រ",
   "savingEllipsis": "កំពុងរក្សាទុក...",
@@ -213,18 +200,15 @@
   "certificateSavedToPhotos": "សញ្ញាបត្របានរក្សាទុកក្នុងរូបភាពរបស់អ្នក",
   "couldNotSaveCertificate": "មិនអាចរក្សាទុកសញ្ញាបត្របានទេ",
   "viewCertificateDetails": "មើលព័ត៌មានលម្អិតសញ្ញាបត្រ",
-
   "myCertificatesTitle": "សញ្ញាបត្ររបស់ខ្ញុំ",
   "completeToEarnCertificate": "បញ្ចប់វគ្គសិក្សាមួយដើម្បីទទួលបានសញ្ញាបត្រដំបូងរបស់អ្នក។",
   "issuedOn": "ចេញនៅថ្ងៃ {date}",
-
   "progressTitle": "វឌ្ឍនភាព",
   "enrollToTrackProgress": "ចុះឈ្មោះក្នុងវគ្គសិក្សាមួយដើម្បីចាប់ផ្តើមតាមដានវឌ្ឍនភាព",
   "overallProgressLabel": "វឌ្ឍនភាពសរុប",
   "coursesEnrolledCount": "បានចុះឈ្មោះ {count} វគ្គសិក្សា",
   "byCourse": "តាមវគ្គសិក្សា",
   "lessonsOfTotal": "{completed} ក្នុងចំណោម {total} មេរៀន",
-
   "profileTitle": "គណនី",
   "coursesLabel": "វគ្គសិក្សា",
   "certificatesLabel": "សញ្ញាបត្រ",
@@ -238,7 +222,6 @@
   "language": "ភាសា",
   "languageEnglish": "English",
   "languageKhmer": "ខ្មែរ",
-
   "editProfileTitle": "កែប្រែគណនី",
   "updateProfilePhoto": "ប្តូររូបភាពប្រវត្តិរូប",
   "takeAPhoto": "ថតរូប",
@@ -249,13 +232,11 @@
   "genderFemale": "ស្រី",
   "genderOther": "ផ្សេងទៀត",
   "genderPreferNotToSay": "មិនចង់បញ្ជាក់",
-
   "changePasswordTitle": "ប្តូរពាក្យសម្ងាត់",
   "currentPasswordLabel": "ពាក្យសម្ងាត់បច្ចុប្បន្ន",
   "currentPasswordRequired": "សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន",
   "passwordChanged": "បានប្តូរពាក្យសម្ងាត់។",
   "changePasswordButton": "ប្តូរពាក្យសម្ងាត់",
-
   "feedbackTitle": "មតិយោបល់ និងសំណើ",
   "whatKindOfMessage": "តើសាររបស់អ្នកជាប្រភេទណា?",
   "lessonTopicLabel": "ប្រធានបទមេរៀន",
@@ -270,7 +251,6 @@
   "feedbackStatusSubmitted": "បានដាក់ស្នើ",
   "feedbackStatusReviewed": "បានពិនិត្យ",
   "feedbackStatusDismissed": "បានច្រានចោល",
-
   "reviewSaved": "សូមអរគុណ! ការវាយតម្លៃរបស់អ្នកត្រូវបានរក្សាទុក។",
   "backToLesson": "ត្រឡប់ទៅមេរៀន",
   "leaveQuizTitle": "ចាកចេញពីកម្រងសំណួរ?",
@@ -279,7 +259,6 @@
   "stay": "នៅបន្ត",
   "leave": "ចាកចេញ",
   "couldNotLoadMore": "មិនអាចផ្ទុកបន្ថែមបានទេ។ ចុចដើម្បីព្យាយាមម្ដងទៀត។",
-
   "serverWaking": "កំពុងដាស់ម៉ាស៊ីនមេ — ការផ្ទុកលើកដំបូងអាចចំណាយពេលរហូតដល់មួយនាទី។",
   "allCategories": "ទាំងអស់",
   "progressInProgress": "កំពុងរៀន",
@@ -288,5 +267,16 @@
   "progressSummary": "កំពុងរៀន {started} · បានបញ្ចប់ {completed}",
   "showNotStarted": "បង្ហាញវគ្គសិក្សាមិនទាន់ចាប់ផ្តើម {count}",
   "hideNotStarted": "លាក់វគ្គសិក្សាមិនទាន់ចាប់ផ្តើម",
-  "nothingStartedYet": "អ្នកមិនទាន់ចាប់ផ្តើមវគ្គសិក្សាណាមួយនៅឡើយទេ — ជ្រើសរើសមួយខាងក្រោមដើម្បីចាប់ផ្តើម។"
+  "nothingStartedYet": "អ្នកមិនទាន់ចាប់ផ្តើមវគ្គសិក្សាណាមួយនៅឡើយទេ — ជ្រើសរើសមួយខាងក្រោមដើម្បីចាប់ផ្តើម។",
+  "forgotSubtitleEmail": "បញ្ចូលអ៊ីមែល ឬលេខទូរសព្ទដែលភ្ជាប់នឹងគណនីរបស់អ្នក ហើយយើងនឹងផ្ញើតំណភ្ជាប់ទៅអ៊ីមែលរបស់អ្នក ដើម្បីកំណត់ពាក្យសម្ងាត់ថ្មី។",
+  "sendResetLink": "ផ្ញើតំណកំណត់ឡើងវិញ",
+  "resetLinkSentTitle": "សូមពិនិត្យអ៊ីមែលរបស់អ្នក",
+  "resetLinkSentBody": "ប្រសិនបើមានគណនីត្រូវគ្នា យើងបានផ្ញើតំណកំណត់ពាក្យសម្ងាត់ទៅអ៊ីមែលរបស់គណនីនោះ។ សូមបើកវា ដើម្បីជ្រើសរើសពាក្យសម្ងាត់ថ្មី រួចចូលគណនី។",
+  "resendResetLink": "ផ្ញើតំណម្តងទៀត",
+  "backToLogin": "ត្រឡប់ទៅចូលគណនី",
+  "tooManyAttempts": "ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំបន្តិច រួចព្យាយាមម្តងទៀត។",
+  "reLoginRequired": "ដើម្បីសុវត្ថិភាព សូមចាកចេញ ហើយចូលគណនីម្តងទៀត រួចព្យាយាមម្តងទៀត។",
+  "permissionDenied": "អ្នកមិនមានសិទ្ធិធ្វើសកម្មភាពនេះទេ។",
+  "avatarUploadUnavailable": "ការផ្ទុករូបភាពឡើង មិនទាន់អាចប្រើបាននៅឡើយទេ។",
+  "emailChangeLinkSent": "បានរក្សាទុកប្រវត្តិរូប។ យើងបានផ្ញើតំណទៅអ៊ីមែលថ្មីរបស់អ្នក។ សូមបើកវា ដើម្បីបញ្ជាក់ការផ្លាស់ប្តូរ។"
 }

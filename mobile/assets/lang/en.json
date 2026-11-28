@@ -14,13 +14,11 @@
   "phoneAlreadyRegistered": "That phone number is already registered",
   "currentPasswordIncorrect": "Current password is incorrect",
   "resetCodeInvalid": "This reset code is invalid or has expired",
-
   "navHome": "Home",
   "navCourses": "Courses",
   "navProgress": "Progress",
   "navProfile": "Profile",
   "navGame": "Game",
-
   "loginWelcomeBack": "Welcome back",
   "loginSubtitle": "Log in to continue learning",
   "loginIdentifierLabel": "Email or phone number",
@@ -30,7 +28,6 @@
   "forgotPasswordLink": "Forgot password?",
   "loginButton": "Log in",
   "loginNoAccount": "Don't have an account? Register",
-
   "registerTitle": "Create your account",
   "registerSubtitle": "Start your learning journey today",
   "fullNameLabel": "Full name",
@@ -47,7 +44,6 @@
   "iAgreeToThe": "I agree to the",
   "privacyPolicy": "Privacy Policy",
   "mustAgreeToPrivacyPolicy": "Please agree to the Privacy Policy to continue.",
-
   "forgotTitle": "Forgot your password?",
   "forgotSubtitle": "Enter the phone number linked to your account and we'll send you a verification code.",
   "sendCode": "Send code",
@@ -65,7 +61,6 @@
   "confirmNewPasswordLabel": "Confirm new password",
   "resetPasswordButton": "Reset password",
   "passwordResetSuccess": "Password reset. Please log in with your new password.",
-
   "greetingMorning": "Good morning",
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
@@ -85,11 +80,9 @@
   "startLearningSomethingNew": "Start learning something new",
   "browseCatalogHint": "Browse our course catalog to find something you'll love.",
   "browseCourses": "Browse Courses",
-
   "coursesTitle": "Courses",
   "searchCourses": "Search courses",
   "noCoursesFound": "No courses found",
-
   "lessonsTab": "Lessons",
   "reviewsTab": "Reviews",
   "yourProgress": "Your progress",
@@ -125,7 +118,6 @@
   "noReviewsYet": "No reviews yet — be the first to leave one.",
   "reviewCount": "{count} review",
   "reviewCount_plural": "{count} reviews",
-
   "aboutThisLesson": "About this lesson",
   "resources": "Resources",
   "lessonSlidesResource": "Lesson slides & color guide",
@@ -142,7 +134,6 @@
   "retake": "Retake",
   "couldNotOpenFile": "Could not open this file",
   "couldNotLoadVideo": "Could not load this video",
-
   "quizProgress": "Quiz Progress",
   "questionOfTotal": "Question {n} of {total}",
   "multipleChoice": "MULTIPLE CHOICE",
@@ -151,7 +142,6 @@
   "nextQuestion": "Next Question",
   "submitAnswers": "Submit answers",
   "noQuestionsYet": "This quiz has no questions yet.",
-
   "quickChallenge": "Quick Challenge",
   "quickChallengeSubtitle": "Random questions from everything you're learning",
   "gameTitle": "Quick Challenge",
@@ -160,7 +150,6 @@
   "backToHome": "Back to Home",
   "correctFeedback": "Correct!",
   "incorrectFeedback": "Not quite — the correct answer is highlighted",
-
   "gameHubTitle": "Games",
   "gamePlay": "Play",
   "bestScoreLabel": "Best Score",
@@ -180,7 +169,6 @@
   "removeAttemptMessage": "Remove {name}'s Quick Challenge round? This also removes it from the leaderboard if it was their best.",
   "removeAttemptConfirm": "Remove",
   "attemptRemoved": "Attempt removed",
-
   "quizResultsTitle": "Quiz Results",
   "attemptDetailsTitle": "Attempt Details",
   "greatJob": "Great job!",
@@ -201,7 +189,6 @@
   "backToCourses": "Back to Courses",
   "retakeQuiz": "Retake Quiz",
   "retakeAnywayLink": "Retake anyway",
-
   "certificateTitle": "Certificate",
   "downloadCertificate": "Download Certificate",
   "savingEllipsis": "Saving...",
@@ -215,11 +202,9 @@
   "certificateSavedToPhotos": "Certificate saved to your photos",
   "couldNotSaveCertificate": "Could not save the certificate",
   "viewCertificateDetails": "View Certificate Details",
-
   "myCertificatesTitle": "My Certificates",
   "completeToEarnCertificate": "Complete a course to earn your first certificate.",
   "issuedOn": "Issued {date}",
-
   "progressTitle": "Progress",
   "enrollToTrackProgress": "Enroll in a course to start tracking progress",
   "overallProgressLabel": "Overall progress",
@@ -227,7 +212,6 @@
   "coursesEnrolledCount_plural": "{count} courses enrolled",
   "byCourse": "By course",
   "lessonsOfTotal": "{completed} of {total} lessons",
-
   "profileTitle": "Profile",
   "coursesLabel": "Courses",
   "certificatesLabel": "Certificates",
@@ -241,7 +225,6 @@
   "language": "Language",
   "languageEnglish": "English",
   "languageKhmer": "Khmer",
-
   "editProfileTitle": "Edit Profile",
   "updateProfilePhoto": "Update profile photo",
   "takeAPhoto": "Take a photo",
@@ -252,13 +235,11 @@
   "genderFemale": "Female",
   "genderOther": "Other",
   "genderPreferNotToSay": "Prefer not to say",
-
   "changePasswordTitle": "Change Password",
   "currentPasswordLabel": "Current password",
   "currentPasswordRequired": "Current password is required",
   "passwordChanged": "Password changed.",
   "changePasswordButton": "Change Password",
-
   "feedbackTitle": "Feedback & Suggestions",
   "whatKindOfMessage": "What kind of message is this?",
   "lessonTopicLabel": "Lesson topic",
@@ -273,7 +254,6 @@
   "feedbackStatusSubmitted": "Submitted",
   "feedbackStatusReviewed": "Reviewed",
   "feedbackStatusDismissed": "Dismissed",
-
   "reviewSaved": "Thanks! Your review was saved.",
   "backToLesson": "Back to Lesson",
   "leaveQuizTitle": "Leave the quiz?",
@@ -282,7 +262,6 @@
   "stay": "Stay",
   "leave": "Leave",
   "couldNotLoadMore": "Couldn't load more. Tap to try again.",
-
   "serverWaking": "Waking up the server — the first load can take up to a minute.",
   "allCategories": "All",
   "progressInProgress": "In progress",
@@ -291,5 +270,16 @@
   "progressSummary": "{started} in progress · {completed} completed",
   "showNotStarted": "Show {count} not-started courses",
   "hideNotStarted": "Hide not-started courses",
-  "nothingStartedYet": "You haven't started a course yet — pick one below to begin."
+  "nothingStartedYet": "You haven't started a course yet — pick one below to begin.",
+  "forgotSubtitleEmail": "Enter your email or the phone number linked to your account and we'll email you a link to set a new password.",
+  "sendResetLink": "Send reset link",
+  "resetLinkSentTitle": "Check your email",
+  "resetLinkSentBody": "If an account matches, we've sent a password reset link to its email address. Open it to choose a new password, then log in.",
+  "resendResetLink": "Send the link again",
+  "backToLogin": "Back to log in",
+  "tooManyAttempts": "Too many attempts. Please wait a moment and try again.",
+  "reLoginRequired": "For your security, please log out and log in again, then retry.",
+  "permissionDenied": "You don't have permission to do that.",
+  "avatarUploadUnavailable": "Photo upload isn't available yet.",
+  "emailChangeLinkSent": "Profile saved. We sent a link to your new email address. Open it to confirm the change."
 }

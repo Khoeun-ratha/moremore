@@ -95,7 +95,7 @@ function viewProgress() {
 
 .certificate-card__icon {
   font-size: 40px;
-  color: #d99a1b;
+  color: var(--gold);
   margin-bottom: 12px;
 }
 

@@ -83,7 +83,7 @@ class AnswerResult {
 }
 
 class QuizResult {
-  final int attemptId;
+  final String attemptId;
   final int score;
   final int total;
   final double percentage;
@@ -102,7 +102,7 @@ class QuizResult {
   });
 
   factory QuizResult.fromJson(Map<String, dynamic> json) => QuizResult(
-    attemptId: json['attempt_id'] as int,
+    attemptId: json['attempt_id'] as String,
     score: json['score'] as int,
     total: json['total'] as int,
     percentage: (json['percentage'] as num).toDouble(),
@@ -115,7 +115,7 @@ class QuizResult {
 }
 
 class QuizAttempt {
-  final int id;
+  final String id;
   final int quizId;
   final int score;
   final int total;
@@ -132,7 +132,7 @@ class QuizAttempt {
   });
 
   factory QuizAttempt.fromJson(Map<String, dynamic> json) => QuizAttempt(
-    id: json['id'] as int,
+    id: json['id'] as String,
     quizId: json['quiz_id'] as int,
     score: json['score'] as int,
     total: json['total'] as int,

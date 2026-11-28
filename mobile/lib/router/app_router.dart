@@ -194,7 +194,7 @@ GoRouter buildAppRouter(AuthStore authStore) {
         pageBuilder: (context, state) => buildPageWithTransition(
           state: state,
           child: QuizAttemptScreen(
-            attemptId: int.parse(state.pathParameters['id']!),
+            attemptId: state.pathParameters['id']!,
           ),
         ),
       ),

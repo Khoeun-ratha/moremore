@@ -717,7 +717,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF8A6BFF), AppColors.primary, AppColors.primaryHigh],
+          colors: [AppColors.primaryLight, AppColors.primary, AppColors.primaryHigh],
           stops: [0, 0.45, 1],
         ),
         borderRadius: shape,

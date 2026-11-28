@@ -43,7 +43,7 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
             end: Alignment(t + 1, 0.3),
             colors: const [
               AppColors.surfaceHigh,
-              Color(0xFFFBFAFF),
+              Color(0xFFFAFBFE),
               AppColors.surfaceHigh,
             ],
             stops: const [0.35, 0.5, 0.65],

@@ -86,7 +86,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _error = null;
     });
     try {
-      await context.read<AuthStore>().updateProfile(
+      final emailLinkSent = await context.read<AuthStore>().updateProfile(
         fullName: _nameController.text.trim(),
         email: _emailController.text.trim(),
         phone: _phoneController.text.trim(),
@@ -94,7 +94,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.trRead('profileUpdated'))),
+          SnackBar(
+            content: Text(
+              context.trRead(
+                emailLinkSent ? 'emailChangeLinkSent' : 'profileUpdated',
+              ),
+            ),
+          ),
         );
         context.pop();
       }

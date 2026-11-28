@@ -1,37 +1,37 @@
 /// App-wide configuration, overridable at build/run time with --dart-define.
 ///
-/// Defaults to the live production backend. For local development against a
-/// backend running on your own machine, override it — Android emulators
-/// can't reach the host machine's `localhost`; `10.0.2.2` is the emulator's
-/// alias for it:
-///   flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api/v1
+/// Data and sign-in go straight to Firebase (see firebase_options.dart and
+/// api/firebase_db.dart); there is no API server. [webOrigin] is the Firebase
+/// Hosting site, which serves course media (`/media/...`) and the privacy page.
 class AppConfig {
-  static const apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'https://more-more-a4ee3.web.app/api/v1',
+  static const webOrigin = String.fromEnvironment(
+    'WEB_ORIGIN',
+    defaultValue: 'https://more-more-a4ee3.web.app',
   );
 
-  /// The production backend runs on a free tier that sleeps when idle and can
-  /// take close to a minute to wake, so these are deliberately generous —
-  /// they exist to stop a dead network from spinning forever, not to rush
-  /// a slow-but-alive server.
-  static const connectTimeout = Duration(seconds: 60);
-  static const receiveTimeout = Duration(seconds: 60);
+  /// Kept for media URLs like `/media/videos/xyz.mp4` stored in courses.
+  static String get apiOrigin => webOrigin;
 
-  /// Root origin (no /api/v1 suffix) — used to resolve relative media URLs
-  /// like `/media/videos/xyz.mp4` returned by the backend.
-  static String get apiOrigin {
-    final uri = Uri.parse(apiBaseUrl);
-    return '${uri.scheme}://${uri.authority}';
-  }
+  /// Profile photos: Firebase Storage needs the paid plan, so uploads go to a
+  /// Cloudinary unsigned upload preset when both of these are defined, e.g.
+  ///   flutter run --dart-define=CLOUDINARY_CLOUD_NAME=xyz \
+  ///               --dart-define=CLOUDINARY_UPLOAD_PRESET=moremore_unsigned
+  static const cloudinaryCloudName = String.fromEnvironment(
+    'CLOUDINARY_CLOUD_NAME',
+  );
+  static const cloudinaryUploadPreset = String.fromEnvironment(
+    'CLOUDINARY_UPLOAD_PRESET',
+  );
+  static bool get cloudinaryConfigured =>
+      cloudinaryCloudName.isNotEmpty && cloudinaryUploadPreset.isNotEmpty;
 
   /// Empty unless overridden via --dart-define=PRIVACY_POLICY_URL=...; when
-  /// unset, [privacyPolicyUrl] falls back to the backend's own static page.
+  /// unset, [privacyPolicyUrl] falls back to the admin site's public page.
   static const _privacyPolicyUrlOverride = String.fromEnvironment(
     'PRIVACY_POLICY_URL',
   );
 
   static String get privacyPolicyUrl => _privacyPolicyUrlOverride.isNotEmpty
       ? _privacyPolicyUrlOverride
-      : '$apiOrigin/privacy-policy';
+      : '$webOrigin/privacy-policy';
 }

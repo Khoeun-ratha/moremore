@@ -1,5 +1,5 @@
 class Certificate {
-  final int id;
+  final String id;
   final int courseId;
   final String courseTitle;
   final String certificateNumber;
@@ -14,7 +14,7 @@ class Certificate {
   });
 
   factory Certificate.fromJson(Map<String, dynamic> json) => Certificate(
-    id: json['id'] as int,
+    id: json['id'] as String,
     courseId: json['course_id'] as int,
     courseTitle: json['course_title'] as String,
     certificateNumber: json['certificate_number'] as String,

@@ -67,7 +67,7 @@ class GameResult {
 }
 
 class GameAttempt {
-  final int id;
+  final String id;
   final int? courseId;
   final int score;
   final int total;
@@ -82,7 +82,7 @@ class GameAttempt {
   });
 
   factory GameAttempt.fromJson(Map<String, dynamic> json) => GameAttempt(
-    id: json['id'] as int,
+    id: json['id'] as String,
     courseId: json['course_id'] as int?,
     score: json['score'] as int,
     total: json['total'] as int,
@@ -93,8 +93,8 @@ class GameAttempt {
 /// A game attempt with the submitting user's identity attached — only
 /// ever returned from admin-only endpoints.
 class AdminGameAttempt {
-  final int id;
-  final int userId;
+  final String id;
+  final String userId;
   final String userFullName;
   final String userEmail;
   final int? courseId;
@@ -119,8 +119,8 @@ class AdminGameAttempt {
 
   factory AdminGameAttempt.fromJson(Map<String, dynamic> json) =>
       AdminGameAttempt(
-        id: json['id'] as int,
-        userId: json['user_id'] as int,
+        id: json['id'] as String,
+        userId: json['user_id'] as String,
         userFullName: json['user_full_name'] as String,
         userEmail: json['user_email'] as String,
         courseId: json['course_id'] as int?,
@@ -136,7 +136,7 @@ class AdminGameAttempt {
 /// percentage.
 class LeaderboardEntry {
   final int rank;
-  final int userId;
+  final String userId;
   final String fullName;
   final int score;
   final int total;
@@ -156,7 +156,7 @@ class LeaderboardEntry {
   factory LeaderboardEntry.fromJson(Map<String, dynamic> json) =>
       LeaderboardEntry(
         rank: json['rank'] as int,
-        userId: json['user_id'] as int,
+        userId: json['user_id'] as String,
         fullName: json['full_name'] as String,
         score: json['score'] as int,
         total: json['total'] as int,

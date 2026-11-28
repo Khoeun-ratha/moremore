@@ -321,7 +321,7 @@ async function handleSave() {
 }
 
 .member__avatar {
-  background: #0f62fe;
+  background: var(--brand-500);
   color: #fff;
   font-weight: 700;
   font-size: 13px;

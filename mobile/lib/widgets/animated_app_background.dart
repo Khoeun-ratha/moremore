@@ -88,11 +88,11 @@ class _BackdropPainter extends CustomPainter {
 
   final Animation<double> animation;
 
+  // Aurora orbs: brand blue, warm gold, indigo (reference light theme).
   static const _blobs = [
-    _Blob(Color(0x406C4CF0), 0.95, 0.05, 0.08, 0.10, 0.06, 0.0),
-    _Blob(Color(0x3329B6F6), 0.80, 0.98, 0.30, 0.08, 0.10, 1.7),
-    _Blob(Color(0x30F06CC8), 0.85, 0.12, 0.88, 0.09, 0.07, 3.4),
-    _Blob(Color(0x2C1FAE6B), 0.60, 0.90, 0.95, 0.07, 0.06, 4.9),
+    _Blob(Color(0x617DAAFF), 0.95, 0.05, 0.08, 0.10, 0.06, 0.0),
+    _Blob(Color(0x4DAAA0FF), 0.80, 0.98, 0.35, 0.08, 0.10, 1.7),
+    _Blob(Color(0x38FFDD96), 0.95, 0.40, 0.95, 0.09, 0.07, 3.4),
   ];
 
   @override
@@ -104,7 +104,7 @@ class _BackdropPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFF7F5FF), AppColors.background, Color(0xFFF3F1FB)],
+          colors: [Color(0xFFFFFFFF), Color(0xFFF6F8FC), AppColors.surfaceHigh],
         ).createShader(rect),
     );
 

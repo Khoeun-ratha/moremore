@@ -32,7 +32,7 @@ String feedbackStatusLabel(Translations t, FeedbackStatus status) =>
     };
 
 class FeedbackItem {
-  final int id;
+  final String id;
   final FeedbackType type;
   final String subject;
   final String message;
@@ -49,7 +49,7 @@ class FeedbackItem {
   });
 
   factory FeedbackItem.fromJson(Map<String, dynamic> json) => FeedbackItem(
-    id: json['id'] as int,
+    id: json['id'] as String,
     type: feedbackTypeFromJson(json['type'] as String),
     subject: json['subject'] as String,
     message: json['message'] as String,

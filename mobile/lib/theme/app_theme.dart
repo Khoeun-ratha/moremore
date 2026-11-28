@@ -18,28 +18,31 @@ class AppMotion {
   static const curve = Curves.easeOutCubic;
 }
 
-/// Light, purple-accented palette used across the app (lesson player, quiz,
-/// quiz results, and the rest of the shell).
+/// Light blue-and-gold palette (taken from the eCrime GCNP admin's light
+/// theme) used across the app: lesson player, quiz, results and the shell.
 class AppColors {
   AppColors._();
 
-  static const background = Color(0xFFF8F7FC);
+  static const background = Color(0xFFF8FAFC);
   static const surface = Color(0xFFFFFFFF);
-  static const surfaceHigh = Color(0xFFF1EEFA);
-  static const border = Color(0xFFE3DFF3);
+  static const surfaceHigh = Color(0xFFF1F5FB);
+  static const border = Color(0xFFE4E9F2);
 
-  static const primary = Color(0xFF6C4CF0);
-  static const primaryHigh = Color(0xFF5636D6);
+  static const primary = Color(0xFF0F62FE);
+  static const primaryHigh = Color(0xFF0B4FD6);
+  static const primaryLight = Color(0xFF4D82FF);
+  static const primarySoft = Color(0xFF84ADFF);
+  static const gold = Color(0xFFC9962B);
 
-  static const textPrimary = Color(0xFF1C1830);
-  static const textSecondary = Color(0xFF6B6483);
-  static const textMuted = Color(0xFF9B96B8);
+  static const textPrimary = Color(0xFF0F172A);
+  static const textSecondary = Color(0xFF56627E);
+  static const textMuted = Color(0xFF8A94AD);
 
-  static const success = Color(0xFF1FAE6B);
+  static const success = Color(0xFF12B76A);
   static const warning = Color(0xFFDB8A11);
-  static const danger = Color(0xFFE0435C);
+  static const danger = Color(0xFFE5484D);
 
-  static const shadow = Color(0x14322680);
+  static const shadow = Color(0x140F172A);
 }
 
 class AppTheme {
@@ -238,7 +241,7 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         backgroundColor: AppColors.textPrimary,
         contentTextStyle: const TextStyle(color: Colors.white),
-        actionTextColor: const Color(0xFFB9A8FF),
+        actionTextColor: AppColors.primarySoft,
       ),
     );
   }
