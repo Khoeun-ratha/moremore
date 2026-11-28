@@ -56,8 +56,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     final picked = await ImagePicker().pickImage(
       source: source,
-      maxWidth: 1024,
-      imageQuality: 85,
+      // Small square-ish JPEG: it is stored in the profile itself.
+      maxWidth: 256,
+      maxHeight: 256,
+      imageQuality: 75,
     );
     if (picked == null || !mounted) return;
 
@@ -185,9 +187,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 (user?.avatarUrl != null &&
                                     user!.avatarUrl!.isNotEmpty)
                                 ? DecorationImage(
-                                    image: NetworkImage(
-                                      mediaUrl(user.avatarUrl),
-                                    ),
+                                    image: avatarImage(user.avatarUrl!),
                                     fit: BoxFit.cover,
                                   )
                                 : null,

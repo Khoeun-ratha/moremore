@@ -12,19 +12,6 @@ class AppConfig {
   /// Kept for media URLs like `/media/videos/xyz.mp4` stored in courses.
   static String get apiOrigin => webOrigin;
 
-  /// Profile photos: Firebase Storage needs the paid plan, so uploads go to a
-  /// Cloudinary unsigned upload preset when both of these are defined, e.g.
-  ///   flutter run --dart-define=CLOUDINARY_CLOUD_NAME=xyz \
-  ///               --dart-define=CLOUDINARY_UPLOAD_PRESET=moremore_unsigned
-  static const cloudinaryCloudName = String.fromEnvironment(
-    'CLOUDINARY_CLOUD_NAME',
-  );
-  static const cloudinaryUploadPreset = String.fromEnvironment(
-    'CLOUDINARY_UPLOAD_PRESET',
-  );
-  static bool get cloudinaryConfigured =>
-      cloudinaryCloudName.isNotEmpty && cloudinaryUploadPreset.isNotEmpty;
-
   /// Empty unless overridden via --dart-define=PRIVACY_POLICY_URL=...; when
   /// unset, [privacyPolicyUrl] falls back to the admin site's public page.
   static const _privacyPolicyUrlOverride = String.fromEnvironment(

@@ -1,10 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../api/firebase_db.dart';
-import '../config.dart';
 import '../models/user.dart';
 
 /// Thrown by [AuthStore.register] when the account was created successfully
@@ -220,31 +221,31 @@ class AuthStore extends ChangeNotifier {
     return verificationSent;
   }
 
-  /// Firebase Storage needs the paid plan, so photos go to Cloudinary's free
-  /// tier with an unsigned upload preset (same as the admin panel), when the
-  /// app was built with CLOUDINARY_CLOUD_NAME / CLOUDINARY_UPLOAD_PRESET.
+  /// Largest photo accepted after the picker shrinks it (a 256px JPEG is
+  /// usually 15-40 KB). Keeps the profile document small.
+  static const _maxAvatarBytes = 300 * 1024;
+
+  /// Saves the photo at [filePath] as the profile picture. Firebase Storage
+  /// needs the paid plan, so the (already downscaled) JPEG is stored in the
+  /// profile document itself as a data URL; the rules let a learner change
+  /// their own `avatar_url`.
   Future<void> updateAvatar(String filePath) async {
     final profile = user;
     if (profile == null) throw const AppException('Not signed in');
-    if (!AppConfig.cloudinaryConfigured) {
+    final bytes = await File(filePath).readAsBytes();
+    if (bytes.length > _maxAvatarBytes) {
       throw const AppException(
-        'Photo upload is not available yet',
-        key: 'avatarUploadUnavailable',
+        'That photo is too large',
+        key: 'avatarTooLarge',
       );
     }
-    final response = await Dio().post<Map<String, dynamic>>(
-      'https://api.cloudinary.com/v1_1/${AppConfig.cloudinaryCloudName}/image/upload',
-      data: FormData.fromMap({
-        'file': await MultipartFile.fromFile(
-          filePath,
-          filename: filePath.split(RegExp(r'[\\/]')).last,
-        ),
-        'upload_preset': AppConfig.cloudinaryUploadPreset,
-        'folder': 'moremore/avatars',
-      }),
-    );
-    final url = response.data?['secure_url'] as String?;
-    if (url == null) throw const AppException('Upload failed');
+    final lower = filePath.toLowerCase();
+    final mime = lower.endsWith('.png')
+        ? 'image/png'
+        : lower.endsWith('.webp')
+        ? 'image/webp'
+        : 'image/jpeg';
+    final url = 'data:$mime;base64,${base64Encode(bytes)}';
     await _profileRef(profile.id).update({'avatar_url': url});
     await fetchCurrentUser();
   }

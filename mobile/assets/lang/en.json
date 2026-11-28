@@ -280,10 +280,10 @@
   "tooManyAttempts": "Too many attempts. Please wait a moment and try again.",
   "reLoginRequired": "For your security, please log out and log in again, then retry.",
   "permissionDenied": "You don't have permission to do that.",
-  "avatarUploadUnavailable": "Photo upload isn't available yet.",
   "emailChangeLinkSent": "Profile saved. We sent a link to your new email address. Open it to confirm the change.",
   "appearance": "Appearance",
   "themeSystem": "Same as phone",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "avatarTooLarge": "That photo is too large. Please choose a smaller one."
 }

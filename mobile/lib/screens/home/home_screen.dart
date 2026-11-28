@@ -885,7 +885,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
               shape: BoxShape.circle,
               image: hasImage
                   ? DecorationImage(
-                      image: NetworkImage(mediaUrl(avatarUrl)),
+                      image: avatarImage(avatarUrl!),
                       fit: BoxFit.cover,
                     )
                   : null,

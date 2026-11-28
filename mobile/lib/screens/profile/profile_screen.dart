@@ -204,7 +204,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     image:
                         (user?.avatarUrl != null && user!.avatarUrl!.isNotEmpty)
                         ? DecorationImage(
-                            image: NetworkImage(mediaUrl(user.avatarUrl)),
+                            image: avatarImage(user.avatarUrl!),
                             fit: BoxFit.cover,
                           )
                         : null,

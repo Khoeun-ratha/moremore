@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 
@@ -41,21 +40,6 @@ String extractErrorMessage(BuildContext context, Object error) {
     }
     if (error.code == 'permission-denied') {
       return context.trRead('permissionDenied');
-    }
-    return context.trRead('somethingWentWrong');
-  }
-  if (error is DioException) {
-    // Only photo uploads (Cloudinary) still go over plain HTTP.
-    if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout ||
-        error.type == DioExceptionType.connectionError) {
-      return context.trRead('couldNotReachServer');
-    }
-    final data = error.response?.data;
-    if (data is Map && data['error'] is Map) {
-      final message = (data['error'] as Map)['message'];
-      if (message is String) return message;
     }
     return context.trRead('somethingWentWrong');
   }
