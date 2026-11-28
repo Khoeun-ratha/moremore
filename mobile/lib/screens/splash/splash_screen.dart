@@ -13,11 +13,14 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.primary, AppColors.primaryHigh],
+            // Brand blue by day; the web's navy with a blue glow at night.
+            colors: AppColors.isDark
+                ? const [Color(0xFF12224A), Color(0xFF040915)]
+                : const [Color(0xFF0F62FE), Color(0xFF0B4FD6)],
           ),
         ),
         child: Center(
@@ -44,6 +47,7 @@ class SplashScreen extends StatelessWidget {
                 height: 28,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
+                  backgroundColor: Colors.white24,
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               ),

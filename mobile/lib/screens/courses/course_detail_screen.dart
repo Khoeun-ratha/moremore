@@ -137,7 +137,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
           title: Text(
             tr('rateThisCourse'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -169,7 +169,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               Text(
                 ratingLabels[rating - 1],
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textSecondary,
@@ -179,13 +179,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               TextField(
                 controller: commentController,
                 maxLines: 3,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: AppColors.textPrimary,
                 ),
                 decoration: InputDecoration(
                   hintText: tr('shareYourThoughts'),
-                  hintStyle: const TextStyle(color: AppColors.textMuted),
+                  hintStyle: TextStyle(color: AppColors.textMuted),
                   filled: true,
                   fillColor: AppColors.surfaceHigh,
                   contentPadding: const EdgeInsets.all(14),
@@ -195,7 +195,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: AppColors.primary,
                       width: 1.5,
                     ),
@@ -296,7 +296,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 bottom: PreferredSize(
                   preferredSize: const Size.fromHeight(48),
                   child: Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.background,
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(24),
@@ -348,7 +348,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         children: [
           Text(
             course.description,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               height: 1.5,
               color: AppColors.textSecondary,
@@ -363,7 +363,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           const SizedBox(height: 24),
           Text(
             context.trPlural('lessonsHeader', lessons.length),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -390,7 +390,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           Container(
             width: 40,
             height: 40,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.success,
               shape: BoxShape.circle,
             ),
@@ -404,7 +404,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           Expanded(
             child: Text(
               tr('courseCompleteBanner'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -508,7 +508,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                             : tr('lessonsRangeCompleted', {
                                 'n': completed.length,
                               }),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
@@ -519,7 +519,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                         _showCompletedLessons
                             ? tr('tapToCollapse')
                             : tr('allPassedTapToReview'),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
                         ),
@@ -736,7 +736,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               ),
               child: Text(
                 tr('lessonNumberBadge', {'n': lesson.orderIndex + 1}),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.4,
@@ -747,7 +747,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             const SizedBox(height: 8),
             Text(
               lesson.title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -758,7 +758,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               lesson.hasQuiz
                   ? tr('includesAQuiz')
                   : tr('lessonN', {'n': lesson.orderIndex + 1}),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 color: AppColors.textSecondary,
               ),
@@ -797,7 +797,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             children: [
               Text(
                 tr('yourProgress'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -805,7 +805,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               ),
               Text(
                 '${progress.percentage.toStringAsFixed(0)}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: AppColors.primaryHigh,
@@ -829,7 +829,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               'completed': progress.completedLessons,
               'total': progress.totalLessons,
             }),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               color: AppColors.textSecondary,
             ),
@@ -871,7 +871,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               ),
               child: Column(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.rate_review_outlined,
                     size: 32,
                     color: AppColors.textMuted,
@@ -880,7 +880,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   Text(
                     tr('noReviewsYet'),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -903,7 +903,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         children: [
           Text(
             course.averageRating!.toStringAsFixed(1),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 34,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
@@ -929,7 +929,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               const SizedBox(height: 3),
               Text(
                 context.trPlural('reviewCount', course.reviewCount),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   color: AppColors.textSecondary,
                 ),
@@ -961,7 +961,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               Container(
                 width: 34,
                 height: 34,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.primary,
                   shape: BoxShape.circle,
                 ),
@@ -980,7 +980,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               Expanded(
                 child: Text(
                   review.reviewerName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                     color: AppColors.textPrimary,
@@ -989,7 +989,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               ),
               Text(
                 DateFormat.yMMMd().format(review.createdAt.toLocal()),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textMuted,
                 ),
@@ -1011,7 +1011,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             const SizedBox(height: 8),
             Text(
               review.comment,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
                 color: AppColors.textSecondary,
@@ -1176,12 +1176,12 @@ class _CourseHero extends StatelessWidget {
     );
   }
 
-  Widget _fallbackBackground() => const DecoratedBox(
+  Widget _fallbackBackground() => DecoratedBox(
     decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [AppColors.primary, AppColors.primaryHigh],
+        colors: AppColors.heroGradient,
       ),
     ),
     child: Align(

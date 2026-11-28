@@ -56,8 +56,8 @@ class GameResultScreen extends StatelessWidget {
                   percentage: result.percentage,
                   label: tr('scoreLabel'),
                   colors: didWell
-                      ? const [AppColors.success, AppColors.primary]
-                      : const [AppColors.warning, AppColors.primaryHigh],
+                      ? [AppColors.success, AppColors.primary]
+                      : [AppColors.warning, AppColors.primaryHigh],
                 ),
               ),
               if (result.rank == 1) ...[
@@ -77,7 +77,7 @@ class GameResultScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.emoji_events_rounded,
                         color: AppColors.warning,
                         size: 26,
@@ -89,7 +89,7 @@ class GameResultScreen extends StatelessWidget {
                           children: [
                             Text(
                               tr('youreNumberOne'),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.textPrimary,
@@ -98,7 +98,7 @@ class GameResultScreen extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               tr('youreNumberOneMessage'),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12.5,
                                 color: AppColors.textSecondary,
                               ),
@@ -113,7 +113,7 @@ class GameResultScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 didWell ? tr('greatJob') : tr('keepPracticing'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -126,7 +126,7 @@ class GameResultScreen extends StatelessWidget {
                   'total': result.total,
                 }),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                 ),

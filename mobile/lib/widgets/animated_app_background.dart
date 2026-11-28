@@ -50,7 +50,9 @@ class _AnimatedAppBackgroundState extends State<AnimatedAppBackground>
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
-          child: CustomPaint(painter: _BackdropPainter(_controller)),
+          child: CustomPaint(
+            painter: _BackdropPainter(_controller, AppColors.palette),
+          ),
         ),
         // Screens without an AppBar (home, login) still get a legible status bar.
         AnnotatedRegion<SystemUiOverlayStyle>(
@@ -62,18 +64,9 @@ class _AnimatedAppBackgroundState extends State<AnimatedAppBackground>
   }
 }
 
+/// Resting place and drift of one glow; its color comes from the palette.
 class _Blob {
-  const _Blob(
-    this.color,
-    this.radius,
-    this.cx,
-    this.cy,
-    this.ax,
-    this.ay,
-    this.phase,
-  );
-
-  final Color color;
+  const _Blob(this.radius, this.cx, this.cy, this.ax, this.ay, this.phase);
 
   /// Radius as a fraction of the screen's shorter side.
   final double radius;
@@ -84,15 +77,16 @@ class _Blob {
 }
 
 class _BackdropPainter extends CustomPainter {
-  _BackdropPainter(this.animation) : super(repaint: animation);
+  _BackdropPainter(this.animation, this.palette) : super(repaint: animation);
 
   final Animation<double> animation;
+  final AppPalette palette;
 
-  // Aurora orbs: brand blue, warm gold, indigo (reference light theme).
+  // Aurora orbs: brand blue, indigo, gold (palette.orbs, in that order).
   static const _blobs = [
-    _Blob(Color(0x617DAAFF), 0.95, 0.05, 0.08, 0.10, 0.06, 0.0),
-    _Blob(Color(0x4DAAA0FF), 0.80, 0.98, 0.35, 0.08, 0.10, 1.7),
-    _Blob(Color(0x38FFDD96), 0.95, 0.40, 0.95, 0.09, 0.07, 3.4),
+    _Blob(0.95, 0.05, 0.08, 0.10, 0.06, 0.0),
+    _Blob(0.80, 0.98, 0.35, 0.08, 0.10, 1.7),
+    _Blob(0.95, 0.40, 0.95, 0.09, 0.07, 3.4),
   ];
 
   @override
@@ -101,16 +95,18 @@ class _BackdropPainter extends CustomPainter {
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFFFFFFF), Color(0xFFF6F8FC), AppColors.surfaceHigh],
+          colors: [palette.backgroundTop, palette.background, palette.backgroundBottom],
         ).createShader(rect),
     );
 
     final t = animation.value * 2 * math.pi;
     final unit = size.shortestSide;
-    for (final b in _blobs) {
+    for (var i = 0; i < _blobs.length; i++) {
+      final b = _blobs[i];
+      final color = palette.orbs[i % palette.orbs.length];
       final center = Offset(
         size.width * (b.cx + b.ax * math.sin(t + b.phase)),
         size.height * (b.cy + b.ay * math.cos(t * 2 + b.phase)),
@@ -121,13 +117,14 @@ class _BackdropPainter extends CustomPainter {
         r,
         Paint()
           ..shader = RadialGradient(
-            colors: [b.color, b.color.withValues(alpha: 0)],
+            colors: [color, color.withValues(alpha: 0)],
           ).createShader(Rect.fromCircle(center: center, radius: r)),
       );
     }
 
     // A few tiny sparkles floating upward, for a sense of life.
-    final dot = Paint()..color = AppColors.primary.withValues(alpha: 0.10);
+    final dot = Paint()
+      ..color = palette.primary.withValues(alpha: palette.brightness == Brightness.dark ? 0.22 : 0.10);
     for (var i = 0; i < 14; i++) {
       final seed = i * 0.6180339887;
       final x = (seed * 7.3 % 1) * size.width + math.sin(t * 2 + i) * 12;
@@ -139,5 +136,5 @@ class _BackdropPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BackdropPainter oldDelegate) =>
-      oldDelegate.animation != animation;
+      oldDelegate.animation != animation || oldDelegate.palette != palette;
 }

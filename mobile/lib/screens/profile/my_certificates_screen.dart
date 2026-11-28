@@ -85,7 +85,7 @@ class _MyCertificatesScreenState extends State<MyCertificatesScreen> {
                   shape: BoxShape.circle,
                   color: AppColors.warning.withValues(alpha: 0.14),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.workspace_premium_outlined,
                   size: 48,
                   color: AppColors.warning,
@@ -95,7 +95,7 @@ class _MyCertificatesScreenState extends State<MyCertificatesScreen> {
               Text(
                 tr('completeToEarnCertificate'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   height: 1.4,
                   color: AppColors.textSecondary,
@@ -117,7 +117,7 @@ class _MyCertificatesScreenState extends State<MyCertificatesScreen> {
           final certificate = certificates[index];
           return Card(
             child: ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.workspace_premium_outlined,
                 color: AppColors.warning,
               ),

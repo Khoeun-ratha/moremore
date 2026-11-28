@@ -184,7 +184,7 @@ class _GameScreenState extends State<GameScreen> {
                   children: [
                     Text(
                       tr('gameTitle'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
                       ),
@@ -194,7 +194,7 @@ class _GameScreenState extends State<GameScreen> {
                         'n': _currentIndex + 1,
                         'total': total,
                       }),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
                       ),
@@ -243,7 +243,7 @@ class _GameScreenState extends State<GameScreen> {
                   ),
                   child: Text(
                     tr('multipleChoice'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.5,
@@ -254,7 +254,7 @@ class _GameScreenState extends State<GameScreen> {
                 const SizedBox(height: 12),
                 Text(
                   question.text,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -263,7 +263,7 @@ class _GameScreenState extends State<GameScreen> {
                 const SizedBox(height: 4),
                 Text(
                   tr('selectAnswerHint'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
@@ -323,7 +323,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surface,
               border: Border(top: BorderSide(color: AppColors.border)),
             ),

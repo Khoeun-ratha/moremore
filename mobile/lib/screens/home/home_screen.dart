@@ -273,11 +273,11 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surfaceHigh,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.explore_outlined,
                 size: 32,
                 color: AppColors.primary,
@@ -287,7 +287,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Text(
               tr('startLearningSomethingNew'),
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -297,7 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Text(
               tr('browseCatalogHint'),
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
               ),
@@ -360,7 +360,7 @@ class _HomeScreenState extends State<HomeScreen> {
       Expanded(
         child: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
@@ -372,7 +372,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: onSeeAll,
           child: Text(
             seeAllLabel,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppColors.primaryHigh,
@@ -390,10 +390,10 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primaryHigh],
+          colors: AppColors.heroGradient,
         ),
         boxShadow: [
           BoxShadow(
@@ -539,7 +539,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.border),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
                       color: AppColors.shadow,
                       blurRadius: 12,
@@ -568,7 +568,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               Text(
                                 '${course.percentage.toStringAsFixed(0)}%',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
@@ -584,7 +584,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               'n':
                                   '${course.completedLessons}/${course.totalLessons}',
                             }),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               color: AppColors.textSecondary,
                               height: 1.2,
@@ -598,7 +598,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       course.courseTitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 13.5,
                         color: AppColors.textPrimary,
@@ -714,10 +714,10 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
 
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primaryLight, AppColors.primary, AppColors.primaryHigh],
+          colors: AppColors.heroGradient3,
           stops: [0, 0.45, 1],
         ),
         borderRadius: shape,
@@ -942,7 +942,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.arrow_forward_rounded,
                     size: 18,
                     color: AppColors.primaryHigh,

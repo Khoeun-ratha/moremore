@@ -41,9 +41,11 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
           shaderCallback: (bounds) => LinearGradient(
             begin: Alignment(t - 1, -0.3),
             end: Alignment(t + 1, 0.3),
-            colors: const [
+            colors: [
               AppColors.surfaceHigh,
-              Color(0xFFFAFBFE),
+              AppColors.isDark
+                  ? const Color(0xFF1B2747)
+                  : const Color(0xFFFAFBFE),
               AppColors.surfaceHigh,
             ],
             stops: const [0.35, 0.5, 0.65],
@@ -260,7 +262,7 @@ class ServerWakingNotice extends StatelessWidget {
           Expanded(
             child: Text(
               context.tr('serverWaking'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 height: 1.35,
                 color: AppColors.primaryHigh,

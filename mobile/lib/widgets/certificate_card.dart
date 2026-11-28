@@ -24,12 +24,12 @@ class CertificateCard extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.workspace_premium, size: 56, color: AppColors.warning),
+        Icon(Icons.workspace_premium, size: 56, color: AppColors.warning),
         const SizedBox(height: 16),
         Text(
           tr('certificateOfCompletion'),
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             letterSpacing: 1,
@@ -40,13 +40,13 @@ class CertificateCard extends StatelessWidget {
         Text(
           tr('thisCertifiesThat'),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 6),
         Text(
           learnerName,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
@@ -56,13 +56,13 @@ class CertificateCard extends StatelessWidget {
         Text(
           tr('hasSuccessfullyCompleted'),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 6),
         Text(
           certificate.courseTitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppColors.primaryHigh,
@@ -71,12 +71,12 @@ class CertificateCard extends StatelessWidget {
         const SizedBox(height: 24),
         Text(
           DateFormat.yMMMMd().format(certificate.issuedAt.toLocal()),
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 8),
         Text(
           certificate.certificateNumber,
-          style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+          style: TextStyle(fontSize: 12, color: AppColors.textMuted),
         ),
       ],
     );

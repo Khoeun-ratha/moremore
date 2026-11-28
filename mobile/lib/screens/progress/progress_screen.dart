@@ -105,7 +105,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.bar_chart_rounded,
                 size: 40,
                 color: AppColors.textMuted,
@@ -114,7 +114,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               Text(
                 tr('enrollToTrackProgress'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -149,7 +149,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             const SizedBox(height: 16),
             Text(
               tr('nothingStartedYet'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13.5,
                 height: 1.4,
                 color: AppColors.textSecondary,
@@ -213,7 +213,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
           const SizedBox(width: 8),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -254,13 +254,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryHigh],
+        gradient: LinearGradient(
+          colors: AppColors.heroGradient,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColors.shadow,
             blurRadius: 20,
@@ -376,14 +376,14 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     Expanded(
                       child: Text(
                         course.courseTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
                         ),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: 20,
                       color: AppColors.textSecondary,
@@ -421,7 +421,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     'completed': course.completedLessons,
                     'total': course.totalLessons,
                   }),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),

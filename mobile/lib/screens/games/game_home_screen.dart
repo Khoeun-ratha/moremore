@@ -160,7 +160,7 @@ class _GameHomeScreenState extends State<GameHomeScreen> {
           const SizedBox(height: 24),
           Text(
             tr('playSectionHeader'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -178,7 +178,7 @@ class _GameHomeScreenState extends State<GameHomeScreen> {
             children: [
               Text(
                 tr('leaderboardTitle'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -202,7 +202,7 @@ class _GameHomeScreenState extends State<GameHomeScreen> {
               child: Center(
                 child: Text(
                   tr('noLeaderboardEntries'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
@@ -266,7 +266,7 @@ class _LeaderboardPreviewRow extends StatelessWidget {
                   : Text(
                       '#${entry.rank}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textSecondary,
@@ -287,7 +287,7 @@ class _LeaderboardPreviewRow extends StatelessWidget {
             ),
             Text(
               '${entry.percentage.toStringAsFixed(0)}%',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
                 color: AppColors.primaryHigh,

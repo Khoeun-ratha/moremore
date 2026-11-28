@@ -12,14 +12,15 @@ class ScoreGauge extends StatelessWidget {
     this.size = 176,
     this.strokeWidth = 14,
     required this.label,
-    this.colors = const [AppColors.primaryHigh, AppColors.primary],
+    this.colors,
   });
 
   final double percentage;
   final double size;
   final double strokeWidth;
   final String label;
-  final List<Color> colors;
+  /// Gradient for the filled arc; defaults to the brand blues.
+  final List<Color>? colors;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +36,7 @@ class ScoreGauge extends StatelessWidget {
             painter: _ScoreGaugePainter(
               percentage: clamped,
               strokeWidth: strokeWidth,
-              colors: colors,
+              colors: colors ?? [AppColors.primaryHigh, AppColors.primary],
             ),
           ),
           Column(
@@ -43,7 +44,7 @@ class ScoreGauge extends StatelessWidget {
             children: [
               Text(
                 '${clamped.toStringAsFixed(0)}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 34,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -52,7 +53,7 @@ class ScoreGauge extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
                 ),

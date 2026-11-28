@@ -22,7 +22,7 @@ class CourseCard extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColors.shadow,
             blurRadius: 12,
@@ -65,7 +65,7 @@ class CourseCard extends StatelessWidget {
                         course.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -76,7 +76,7 @@ class CourseCard extends StatelessWidget {
                         course.description,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           height: 1.4,
                           color: AppColors.textSecondary,
@@ -113,7 +113,7 @@ class CourseCard extends StatelessWidget {
                                 const SizedBox(width: 2),
                                 Text(
                                   '${course.averageRating!.toStringAsFixed(1)} (${course.reviewCount})',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11.5,
                                     color: AppColors.textSecondary,
                                   ),
@@ -126,7 +126,7 @@ class CourseCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(
+                Icon(
                   Icons.chevron_right,
                   size: 20,
                   color: AppColors.textSecondary,
@@ -163,6 +163,6 @@ class CourseCard extends StatelessWidget {
 
   Widget _placeholder() => Container(
     color: AppColors.surfaceHigh,
-    child: const Icon(Icons.menu_book_outlined, color: AppColors.primaryHigh),
+    child: Icon(Icons.menu_book_outlined, color: AppColors.primaryHigh),
   );
 }

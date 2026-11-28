@@ -113,7 +113,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       : Text(
                           '#${entry.rank}',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textSecondary,
@@ -134,7 +134,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 ),
                 Text(
                   '${entry.percentage.toStringAsFixed(0)}%',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     color: AppColors.primaryHigh,

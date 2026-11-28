@@ -66,7 +66,7 @@ class _ShakingErrorBannerState extends State<ShakingErrorBanner>
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
               size: 18,
               color: AppColors.danger,
@@ -75,7 +75,7 @@ class _ShakingErrorBannerState extends State<ShakingErrorBanner>
             Expanded(
               child: Text(
                 widget.message,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.danger,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

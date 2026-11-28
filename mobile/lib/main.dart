@@ -11,6 +11,7 @@ import 'screens/splash/splash_screen.dart';
 import 'state/auth_store.dart';
 import 'state/learning_events.dart';
 import 'state/locale_store.dart';
+import 'state/theme_store.dart';
 import 'theme/app_theme.dart';
 import 'widgets/animated_app_background.dart';
 
@@ -29,6 +30,7 @@ class LearningPlatformApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthStore()..restoreSession()),
         ChangeNotifierProvider(create: (_) => LocaleStore()),
+        ChangeNotifierProvider(create: (_) => ThemeStore()),
         ChangeNotifierProvider(create: (_) => Translations()),
         ChangeNotifierProvider(create: (_) => LearningEvents()),
       ],
@@ -56,6 +58,19 @@ class _AppRootState extends State<_AppRoot> {
     final authStore = context.watch<AuthStore>();
     final localeStore = context.watch<LocaleStore>();
     final translations = context.watch<Translations>();
+    final themeStore = context.watch<ThemeStore>();
+
+    // Light or dark: the learner's choice, or the phone's setting. Colors are
+    // read from AppColors all over the app, including inside widgets that
+    // wouldn't otherwise rebuild, so a switch repaints the whole tree.
+    final brightness = themeStore.resolve(
+      MediaQuery.platformBrightnessOf(context),
+    );
+    if (AppColors.use(brightness)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _rebuildAll(context as Element);
+      });
+    }
 
     final wantedLanguageCode = localeStore.locale?.languageCode;
     if (!translations.isLoaded ||
@@ -66,7 +81,8 @@ class _AppRootState extends State<_AppRoot> {
 
     if (authStore.isRestoring || !translations.isLoaded) {
       return MaterialApp(
-        theme: AppTheme.light,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.current,
         builder: _withBackground,
         home: const SplashScreen(),
       );
@@ -75,11 +91,16 @@ class _AppRootState extends State<_AppRoot> {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Rean+',
-      theme: AppTheme.light,
+      theme: AppTheme.current,
       builder: _withBackground,
       routerConfig: _router,
     );
   }
+}
+
+void _rebuildAll(Element element) {
+  element.markNeedsBuild();
+  element.visitChildren(_rebuildAll);
 }
 
 Widget _withBackground(BuildContext context, Widget? child) =>

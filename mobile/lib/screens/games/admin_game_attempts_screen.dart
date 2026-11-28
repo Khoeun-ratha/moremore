@@ -251,7 +251,7 @@ class _TopPlayerCard extends StatelessWidget {
               color: AppColors.warning.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.emoji_events_rounded,
               color: AppColors.warning,
               size: 22,
@@ -264,7 +264,7 @@ class _TopPlayerCard extends StatelessWidget {
               children: [
                 Text(
                   tr('currentTopPlayer'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.04,
@@ -274,7 +274,7 @@ class _TopPlayerCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   e?.fullName ?? tr('noGameAttemptsYet'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -286,7 +286,7 @@ class _TopPlayerCard extends StatelessWidget {
           if (e != null)
             Text(
               '${e.percentage.toStringAsFixed(0)}%',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: AppColors.warning,
@@ -323,7 +323,7 @@ class _AttemptTile extends StatelessWidget {
                 Text(
                   attempt.userFullName,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -333,7 +333,7 @@ class _AttemptTile extends StatelessWidget {
                 Text(
                   attempt.userEmail,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -341,7 +341,7 @@ class _AttemptTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   attempt.courseTitle ?? tr('allCoursesLabel'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textMuted,
                   ),
@@ -371,7 +371,7 @@ class _AttemptTile extends StatelessWidget {
             ),
           ),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.delete_outline,
               color: AppColors.danger,
               size: 20,

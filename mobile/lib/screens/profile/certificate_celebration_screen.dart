@@ -60,11 +60,11 @@ class _CertificateCelebrationScreenState
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.primary, AppColors.primaryHigh],
+            colors: AppColors.heroGradient,
           ),
         ),
         child: Stack(
@@ -165,7 +165,7 @@ class _CertificateCelebrationScreenState
                         ),
                         onPressed: _saving ? null : _download,
                         icon: _saving
-                            ? const SizedBox(
+                            ? SizedBox(
                                 height: 18,
                                 width: 18,
                                 child: CircularProgressIndicator(

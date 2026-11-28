@@ -72,7 +72,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
           child: Center(
             child: Text(
               context.tr('couldNotLoadVideo'),
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
           ),
         ),

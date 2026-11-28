@@ -235,7 +235,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.search_off_rounded,
               size: 44,
               color: AppColors.textMuted,
@@ -243,7 +243,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
             const SizedBox(height: 12),
             Text(
               context.tr('noCoursesFound'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,

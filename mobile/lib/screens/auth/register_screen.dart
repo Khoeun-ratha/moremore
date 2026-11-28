@@ -154,7 +154,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: AppColors.surfaceHigh,
-      labelStyle: const TextStyle(color: AppColors.textSecondary),
+      labelStyle: TextStyle(color: AppColors.textSecondary),
       contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -166,15 +166,15 @@ class _RegisterScreenState extends State<RegisterScreen>
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.danger, width: 1.2),
+        borderSide: BorderSide(color: AppColors.danger, width: 1.2),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+        borderSide: BorderSide(color: AppColors.danger, width: 1.5),
       ),
     );
   }
@@ -207,7 +207,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                             height: 84,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: const LinearGradient(
+                              gradient: LinearGradient(
                                 colors: [
                                   AppColors.primary,
                                   AppColors.primaryHigh,
@@ -245,7 +245,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                             Text(
                               tr('registerTitle'),
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.textPrimary,
@@ -255,7 +255,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                             Text(
                               tr('registerSubtitle'),
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 color: AppColors.textSecondary,
                               ),
@@ -394,7 +394,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                             ),
                                       child: RichText(
                                         text: TextSpan(
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 13,
                                             color: AppColors.textSecondary,
                                             height: 1.4,
@@ -405,7 +405,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                             ),
                                             TextSpan(
                                               text: tr('privacyPolicy'),
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 color: AppColors.primary,
                                                 fontWeight: FontWeight.w600,
                                                 decoration:

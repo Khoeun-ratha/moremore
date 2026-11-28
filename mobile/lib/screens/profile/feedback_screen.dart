@@ -91,7 +91,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
       prefixIcon: Icon(icon, size: 20, color: AppColors.textMuted),
       filled: true,
       fillColor: AppColors.surfaceHigh,
-      labelStyle: const TextStyle(color: AppColors.textSecondary),
+      labelStyle: TextStyle(color: AppColors.textSecondary),
       contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -103,15 +103,15 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.danger, width: 1.2),
+        borderSide: BorderSide(color: AppColors.danger, width: 1.2),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+        borderSide: BorderSide(color: AppColors.danger, width: 1.5),
       ),
     );
   }
@@ -136,7 +136,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   children: [
                     Text(
                       tr('whatKindOfMessage'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textSecondary,
@@ -209,7 +209,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       const SizedBox(height: 12),
                       Text(
                         _error!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.danger,
                           fontSize: 13,
                         ),
@@ -236,7 +236,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               const SizedBox(height: 32),
               Text(
                 tr('yourSubmissions'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -261,7 +261,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.forum_outlined,
                         size: 32,
                         color: AppColors.textMuted,
@@ -269,7 +269,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       const SizedBox(height: 10),
                       Text(
                         tr('havenSentAnything'),
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -321,7 +321,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               Expanded(
                 child: Text(
                   feedbackTypeLabel(translations, item.type),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textMuted,
@@ -348,7 +348,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           const SizedBox(height: 8),
           Text(
             item.subject,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -359,7 +359,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             item.message,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 1.4,
               color: AppColors.textSecondary,
@@ -368,7 +368,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           const SizedBox(height: 8),
           Text(
             DateFormat.yMMMd().add_jm().format(item.createdAt.toLocal()),
-            style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted),
+            style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
           ),
         ],
       ),

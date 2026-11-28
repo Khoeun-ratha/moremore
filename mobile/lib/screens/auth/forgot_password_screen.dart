@@ -103,8 +103,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           height: 72,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              colors: [AppColors.primary, AppColors.primaryHigh],
+            gradient: LinearGradient(
+              colors: AppColors.heroGradient,
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -129,7 +129,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget _title(String text) => Text(
     text,
     textAlign: TextAlign.center,
-    style: const TextStyle(
+    style: TextStyle(
       fontSize: 24,
       fontWeight: FontWeight.w800,
       color: AppColors.textPrimary,
@@ -139,7 +139,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget _subtitle(String text) => Text(
     text,
     textAlign: TextAlign.center,
-    style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+    style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
   );
 
   Widget _buildForm() {
@@ -158,7 +158,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             controller: _identifierController,
             decoration: InputDecoration(
               labelText: tr('loginIdentifierLabel'),
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.person_outline,
                 size: 20,
                 color: AppColors.textMuted,
@@ -176,7 +176,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const SizedBox(height: 12),
             Text(
               _error!,
-              style: const TextStyle(color: AppColors.danger, fontSize: 13),
+              style: TextStyle(color: AppColors.danger, fontSize: 13),
             ),
           ],
           const SizedBox(height: 20),

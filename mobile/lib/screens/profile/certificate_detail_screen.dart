@@ -57,7 +57,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: AppColors.primary, width: 2),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
                             color: AppColors.shadow,
                             blurRadius: 24,

@@ -85,8 +85,8 @@ class QuizResultScreen extends StatelessWidget {
                       percentage: result.percentage,
                       label: tr('scoreLabel'),
                       colors: passed
-                          ? const [AppColors.success, AppColors.primary]
-                          : const [AppColors.danger, AppColors.warning],
+                          ? [AppColors.success, AppColors.primary]
+                          : [AppColors.danger, AppColors.warning],
                     ),
                     Positioned(
                       bottom: 4,
@@ -115,7 +115,7 @@ class QuizResultScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 passed ? tr('greatJob') : tr('keepPracticing'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -127,7 +127,7 @@ class QuizResultScreen extends StatelessWidget {
                     ? tr('successfullyCompletedQuiz')
                     : tr('reviewAnswersBelow'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                 ),
@@ -138,7 +138,7 @@ class QuizResultScreen extends StatelessWidget {
                 children: [
                   Text(
                     tr('yourScore'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
@@ -148,7 +148,7 @@ class QuizResultScreen extends StatelessWidget {
                       'score': result.score,
                       'total': result.total,
                     }),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -178,7 +178,7 @@ class QuizResultScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle_outline,
                         color: AppColors.success,
                         size: 18,
@@ -186,7 +186,7 @@ class QuizResultScreen extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         tr('lessonMarkedComplete'),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: AppColors.success,
@@ -257,7 +257,7 @@ class QuizResultScreen extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 tr('questionN', {'n': i + 1}),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textPrimary,
                                 ),
                               ),

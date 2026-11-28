@@ -10,6 +10,7 @@ import '../../models/user.dart';
 import '../../state/auth_store.dart';
 import '../../state/learning_events.dart';
 import '../../state/locale_store.dart';
+import '../../state/theme_store.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/media.dart';
 import '../../widgets/stat_tile.dart';
@@ -132,6 +133,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _pickAppearance() async {
+    final themeStore = context.read<ThemeStore>();
+    final tr = context.tr;
+    final current = themeStore.mode;
+    final chosen = await showDialog<ThemeMode>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(tr('appearance')),
+        children: [
+          RadioGroup<ThemeMode>(
+            groupValue: current,
+            onChanged: (v) => Navigator.pop(dialogContext, v),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RadioListTile<ThemeMode>(
+                  value: ThemeMode.system,
+                  title: Text(tr('themeSystem')),
+                ),
+                RadioListTile<ThemeMode>(
+                  value: ThemeMode.light,
+                  title: Text(tr('themeLight')),
+                ),
+                RadioListTile<ThemeMode>(
+                  value: ThemeMode.dark,
+                  title: Text(tr('themeDark')),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (chosen != null) await themeStore.setMode(chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final tr = context.tr;
@@ -189,7 +226,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Center(
                 child: Text(
                   user?.fullName ?? '',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
@@ -200,7 +237,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Center(
                 child: Text(
                   user?.email ?? '',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
@@ -254,6 +291,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     iconColor: AppColors.success,
                     label: tr('language'),
                     onTap: _pickLanguage,
+                  ),
+                  _MenuTile(
+                    icon: AppColors.isDark
+                        ? Icons.dark_mode_outlined
+                        : Icons.light_mode_outlined,
+                    iconColor: AppColors.gold,
+                    label: tr('appearance'),
+                    onTap: _pickAppearance,
                   ),
                   _MenuTile(
                     icon: Icons.forum_outlined,
@@ -318,7 +363,7 @@ class _MenuGroup extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: AppColors.shadow,
             blurRadius: 12,
@@ -383,7 +428,7 @@ class _MenuTile extends StatelessWidget {
                     ),
                   ),
                   if (showChevron)
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: 20,
                       color: AppColors.textMuted,

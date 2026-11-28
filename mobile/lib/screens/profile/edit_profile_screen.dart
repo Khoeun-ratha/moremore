@@ -117,7 +117,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       prefixIcon: Icon(icon, size: 20, color: AppColors.textMuted),
       filled: true,
       fillColor: AppColors.surfaceHigh,
-      labelStyle: const TextStyle(color: AppColors.textSecondary),
+      labelStyle: TextStyle(color: AppColors.textSecondary),
       contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -129,15 +129,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.danger, width: 1.2),
+        borderSide: BorderSide(color: AppColors.danger, width: 1.2),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+        borderSide: BorderSide(color: AppColors.danger, width: 1.5),
       ),
     );
   }
@@ -288,7 +288,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     tr('genderLabel'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textSecondary,
@@ -330,7 +330,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   const SizedBox(height: 16),
                   Text(
                     _error!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.danger,
                       fontSize: 13,
                     ),
@@ -388,7 +388,7 @@ class _AvatarSourceSheet extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   tr('updateProfilePhoto'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -397,7 +397,7 @@ class _AvatarSourceSheet extends StatelessWidget {
               ),
             ),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.photo_camera_outlined,
                 color: AppColors.primaryHigh,
               ),
@@ -405,7 +405,7 @@ class _AvatarSourceSheet extends StatelessWidget {
               onTap: onTakePhoto,
             ),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.photo_library_outlined,
                 color: AppColors.primaryHigh,
               ),

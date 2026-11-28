@@ -157,7 +157,7 @@ class _LessonScreenState extends State<LessonScreen> {
                   ),
                   child: Text(
                     '${progress.completedLessons}/${progress.totalLessons}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textSecondary,
@@ -208,7 +208,7 @@ class _LessonScreenState extends State<LessonScreen> {
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(
                   color: AppColors.shadow,
                   blurRadius: 20,
@@ -233,7 +233,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ),
           child: Text(
             tr('lessonNumberBadge', {'n': lesson.orderIndex + 1}),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
@@ -244,7 +244,7 @@ class _LessonScreenState extends State<LessonScreen> {
         const SizedBox(height: 10),
         Text(
           lesson.title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
@@ -254,7 +254,7 @@ class _LessonScreenState extends State<LessonScreen> {
           const SizedBox(height: 20),
           Text(
             tr('aboutThisLesson'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -266,7 +266,7 @@ class _LessonScreenState extends State<LessonScreen> {
               padding: const EdgeInsets.all(16),
               child: Text(
                 lesson.content,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   height: 1.6,
                   color: AppColors.textSecondary,
@@ -279,7 +279,7 @@ class _LessonScreenState extends State<LessonScreen> {
           const SizedBox(height: 24),
           Text(
             tr('resources'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -299,7 +299,7 @@ class _LessonScreenState extends State<LessonScreen> {
                   color: AppColors.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.picture_as_pdf_outlined,
                   color: AppColors.primaryHigh,
                   size: 20,
@@ -316,7 +316,7 @@ class _LessonScreenState extends State<LessonScreen> {
           const SizedBox(height: 28),
           Text(
             tr('yourAttempts'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -432,12 +432,12 @@ class _LessonScreenState extends State<LessonScreen> {
   Widget _completedHeader(String label) {
     return Row(
       children: [
-        const Icon(Icons.check_circle, color: AppColors.success, size: 20),
+        Icon(Icons.check_circle, color: AppColors.success, size: 20),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               color: AppColors.success,
             ),
@@ -487,7 +487,7 @@ class _LessonScreenState extends State<LessonScreen> {
               children: [
                 Text(
                   tr('thisLessonIncludesQuiz'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -496,7 +496,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 const SizedBox(height: 2),
                 Text(
                   tr('passWithRequiredScore'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     color: AppColors.textMuted,
                   ),
@@ -545,7 +545,7 @@ class _LessonScreenState extends State<LessonScreen> {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
