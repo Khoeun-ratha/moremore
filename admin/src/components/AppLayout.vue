@@ -61,7 +61,7 @@ const activeMenuPath = computed(() => {
   return match?.path ?? '/'
 })
 
-const pageTitle = computed(() => (route.meta.title as string) ?? 'Learning Platform Admin')
+const pageTitle = computed(() => (route.meta.title as string) ?? 'Rean+ Admin')
 
 const userLabel = computed(() => auth.user?.full_name ?? auth.user?.email ?? '')
 const userInitial = computed(() => userLabel.value.charAt(0).toUpperCase() || '?')
@@ -124,9 +124,9 @@ async function handleLogout() {
 
     <aside class="app-sidebar" :class="{ 'is-open': drawerOpen }" aria-label="Main navigation">
       <div class="app-sidebar__brand">
-        <div class="app-sidebar__logo">M</div>
+        <img class="app-sidebar__logo" src="/rean-logo.svg" alt="" />
         <div v-if="!sidebarCollapsed" class="app-sidebar__brand-text">
-          <strong>MoreMore</strong>
+          <strong>Rean<span class="brand-plus">+</span></strong>
           <span>Admin console</span>
         </div>
       </div>
@@ -268,15 +268,8 @@ async function handleLogout() {
 .app-sidebar__logo {
   width: 36px;
   height: 36px;
-  border-radius: 11px;
-  background: var(--brand-500);
+  display: block;
   transition: transform 0.4s var(--ease-out);
-  color: #fff;
-  font-weight: 800;
-  font-size: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
 }
 
@@ -296,7 +289,11 @@ async function handleLogout() {
   letter-spacing: -0.01em;
 }
 
-.app-sidebar__brand-text span {
+.brand-plus {
+  color: var(--gold);
+}
+
+.app-sidebar__brand-text > span {
   font-size: 12px;
   color: var(--text-secondary);
 }

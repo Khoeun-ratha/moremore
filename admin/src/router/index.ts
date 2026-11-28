@@ -114,7 +114,7 @@ const router = createRouter({
 
 router.afterEach((to) => {
   const title = to.meta.title as string | undefined
-  document.title = title ? `${title} · MoreMore Admin` : 'MoreMore Admin'
+  document.title = title ? `${title} · Rean+ Admin` : 'Rean+ Admin'
 })
 
 router.beforeEach(async (to) => {

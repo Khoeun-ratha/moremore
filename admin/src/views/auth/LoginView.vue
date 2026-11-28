@@ -41,8 +41,9 @@ async function handleSubmit() {
 <template>
   <div class="login-page">
     <div class="login-card">
-      <div class="login-card__logo">LP</div>
-      <h1 class="login-card__title">Learning Platform</h1>
+      <img class="login-card__logo" src="/rean-logo.svg" alt="" />
+      <h1 class="login-card__title">Rean<span class="brand-plus">+</span></h1>
+      <p class="login-card__tagline">រៀន · Learn more, grow more</p>
       <p class="login-card__subtitle">Sign in to manage courses, lessons, and users.</p>
 
       <el-form label-position="top" @submit.prevent="handleSubmit">
@@ -112,15 +113,8 @@ async function handleSubmit() {
 .login-card__logo {
   width: 52px;
   height: 52px;
-  border-radius: 8px;
-  background: var(--brand-500);
+  display: block;
   animation: logo-float 4s ease-in-out infinite;
-  color: #fff;
-  font-weight: 700;
-  font-size: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   margin-bottom: 16px;
 }
 
@@ -132,9 +126,19 @@ async function handleSubmit() {
 
 .login-card__title {
   margin: 0 0 4px;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 26px;
+  font-weight: 800;
   letter-spacing: -0.01em;
+}
+
+.brand-plus {
+  color: var(--gold);
+}
+
+.login-card__tagline {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
 .login-card__subtitle {

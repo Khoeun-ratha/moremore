@@ -8,7 +8,7 @@
 
   <div class="surface-card legal-card">
     <p>
-      These Terms &amp; Conditions govern your use of the Learning Platform app and admin panel
+      These Terms &amp; Conditions govern your use of the Rean+ app and admin panel
       ("the Service"). By creating an account or using the Service, you agree to these terms.
     </p>
 
@@ -28,7 +28,7 @@
 
     <h3>Content ownership</h3>
     <ul>
-      <li>Course materials remain the property of the Learning Platform or its content creators.</li>
+      <li>Course materials remain the property of Rean+ or its content creators.</li>
       <li>Content you submit (reviews, feedback, avatar images) remains yours, but you grant us the right to display it within the Service.</li>
     </ul>
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import '../../widgets/rean_logo.dart';
 
 /// Shown while [AuthStore.restoreSession] checks for a persisted session.
 /// Once restoration finishes, `_AppRoot` swaps this out for either the
@@ -23,29 +24,13 @@ class SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.15),
-                      blurRadius: 24,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.school_rounded,
-                  size: 52,
-                  color: AppColors.primary,
-                ),
+              ReanLogo(
+                size: 96,
+                shadowColor: Colors.black.withValues(alpha: 0.2),
               ),
               const SizedBox(height: 24),
               const Text(
-                'Learning Platform',
+                'Rean+',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 22,

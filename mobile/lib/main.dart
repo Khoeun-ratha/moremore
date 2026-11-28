@@ -74,7 +74,7 @@ class _AppRootState extends State<_AppRoot> {
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      title: 'Learning Platform',
+      title: 'Rean+',
       theme: AppTheme.light,
       builder: _withBackground,
       routerConfig: _router,

@@ -1,4 +1,4 @@
-# Learning Platform
+# Rean+
 
 A learning platform with three parts: a FastAPI backend on Firebase (Firestore + Firebase Auth +
 Cloud Storage, project `more-more-a4ee3`), a Vue admin panel, and a Flutter mobile app. See [`PROCESS_FLOW.md`](PROCESS_FLOW.md) for how the system works end to end.

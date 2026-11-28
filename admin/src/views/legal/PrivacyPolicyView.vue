@@ -8,7 +8,7 @@
 
   <div class="surface-card legal-card">
     <p>
-      This Privacy Policy describes what information the Learning Platform app and admin panel
+      This Privacy Policy describes what information the Rean+ app and admin panel
       ("the Service") collects, how it is used, and how it is protected.
     </p>
 

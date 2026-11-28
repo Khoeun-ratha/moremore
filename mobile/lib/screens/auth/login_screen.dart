@@ -6,6 +6,7 @@ import '../../api/api_error.dart';
 import '../../l10n/l10n_extension.dart';
 import '../../state/auth_store.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/rean_logo.dart';
 import '../../widgets/shaking_error_banner.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -146,33 +147,10 @@ class _LoginScreenState extends State<LoginScreen>
                       child: ScaleTransition(
                         scale: _iconScale,
                         child: Center(
-                          child: Container(
-                            width: 84,
-                            height: 84,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: const LinearGradient(
-                                colors: [
-                                  AppColors.primary,
-                                  AppColors.primaryHigh,
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.3,
-                                  ),
-                                  blurRadius: 20,
-                                  offset: const Offset(0, 10),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.school_rounded,
-                              size: 40,
-                              color: Colors.white,
+                          child: ReanLogo(
+                            size: 84,
+                            shadowColor: AppColors.primary.withValues(
+                              alpha: 0.3,
                             ),
                           ),
                         ),
