@@ -178,7 +178,7 @@ onMounted(load)
 
     <section class="surface-card panel">
       <header class="panel__head">
-        <h3><el-icon class="panel__icon"><Trophy /></el-icon> Quick Challenge leaders</h3>
+        <h3><el-icon class="panel__icon"><Trophy /></el-icon> Game leaders</h3>
         <el-button link type="primary" @click="router.push('/game-attempts')">All attempts</el-button>
       </header>
       <el-skeleton v-if="loading" animated :rows="4" />
@@ -190,7 +190,7 @@ onMounted(load)
             <div class="list__title">{{ l.full_name }}</div>
             <el-progress :percentage="l.percentage" :show-text="false" :stroke-width="6" />
           </div>
-          <span class="list__score">{{ l.score }}/{{ l.total }}</span>
+          <span class="list__score">{{ l.points.toLocaleString() }} pts</span>
         </li>
       </ol>
     </section>

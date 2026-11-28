@@ -156,6 +156,9 @@ export interface GameAttemptAdmin {
   user_email: string
   course_id: number | null
   course_title: string | null
+  /** 'quick' | 'course' | 'daily' (rounds before modes existed: 'quick'). */
+  mode: string
+  points: number
   score: number
   total: number
   percentage: number
@@ -166,6 +169,7 @@ export interface LeaderboardEntry {
   rank: number
   user_id: string
   full_name: string
+  points: number
   score: number
   total: number
   percentage: number

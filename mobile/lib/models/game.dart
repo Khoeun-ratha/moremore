@@ -1,8 +1,35 @@
 import 'quiz.dart' show AnswerResult;
 
+/// The ways to play. Stored on each attempt as [GameMode.name].
+enum GameMode {
+  /// Random questions from every course.
+  quick,
+
+  /// Random questions from one course.
+  course,
+
+  /// The same questions for everyone today; one scored try per day.
+  daily;
+
+  static GameMode fromName(String? name) =>
+      GameMode.values.where((m) => m.name == name).firstOrNull ?? GameMode.quick;
+}
+
+/// What to start when the player taps a mode.
+class GameLaunch {
+  const GameLaunch({required this.mode, this.courseId, this.courseTitle});
+
+  const GameLaunch.quick() : this(mode: GameMode.quick);
+  const GameLaunch.daily() : this(mode: GameMode.daily);
+
+  final GameMode mode;
+  final int? courseId;
+  final String? courseTitle;
+}
+
 /// Unlike a lesson quiz's [Choice], this carries [isCorrect] — the game is
-/// casual practice, so the server reveals the answer up front and the app
-/// shows right/wrong feedback the instant a choice is tapped, no round trip.
+/// casual practice, so the answer is known up front and the app shows
+/// right/wrong feedback the instant a choice is tapped, no round trip.
 class GameChoice {
   final int id;
   final String text;
@@ -40,9 +67,18 @@ class GameResult {
   final DateTime submittedAt;
   final List<AnswerResult> answers;
 
-  /// This round's current leaderboard rank — 1 means it's now the
-  /// platform's best-ever round. Null only if ranking couldn't be
-  /// computed (not expected in practice).
+  /// Points for this round (speed and streak bonuses included).
+  final int points;
+
+  /// Longest run of correct answers in a row this round.
+  final int bestStreak;
+
+  /// True when this round beat the player's previous best points.
+  final bool isPersonalBest;
+
+  /// The player's place on the board this round counts for (today's board
+  /// for the Daily Challenge, the all-time board otherwise). Null if it
+  /// couldn't be worked out.
   final int? rank;
 
   GameResult({
@@ -51,6 +87,9 @@ class GameResult {
     required this.percentage,
     required this.submittedAt,
     required this.answers,
+    required this.points,
+    required this.bestStreak,
+    required this.isPersonalBest,
     required this.rank,
   });
 
@@ -62,6 +101,9 @@ class GameResult {
     answers: (json['answers'] as List)
         .map((e) => AnswerResult.fromJson(e as Map<String, dynamic>))
         .toList(),
+    points: json['points'] as int? ?? 0,
+    bestStreak: json['best_streak'] as int? ?? 0,
+    isPersonalBest: json['is_personal_best'] as bool? ?? false,
     rank: json['rank'] as int?,
   );
 }
@@ -71,6 +113,12 @@ class GameAttempt {
   final int? courseId;
   final int score;
   final int total;
+  final int points;
+  final int bestStreak;
+  final GameMode mode;
+
+  /// Local calendar day (yyyy-MM-dd) the round was played.
+  final String? day;
   final DateTime submittedAt;
 
   GameAttempt({
@@ -78,6 +126,10 @@ class GameAttempt {
     required this.courseId,
     required this.score,
     required this.total,
+    required this.points,
+    required this.bestStreak,
+    required this.mode,
+    required this.day,
     required this.submittedAt,
   });
 
@@ -86,6 +138,10 @@ class GameAttempt {
     courseId: json['course_id'] as int?,
     score: json['score'] as int,
     total: json['total'] as int,
+    points: json['points'] as int? ?? 0,
+    bestStreak: json['best_streak'] as int? ?? 0,
+    mode: GameMode.fromName(json['mode'] as String?),
+    day: json['day'] as String?,
     submittedAt: DateTime.parse(json['submitted_at'] as String),
   );
 }
@@ -132,12 +188,12 @@ class AdminGameAttempt {
       );
 }
 
-/// A player's single best Quick Challenge round, ranked by score
-/// percentage.
+/// A player's single best round on a board, ranked by points.
 class LeaderboardEntry {
   final int rank;
   final String userId;
   final String fullName;
+  final int points;
   final int score;
   final int total;
   final double percentage;
@@ -147,6 +203,7 @@ class LeaderboardEntry {
     required this.rank,
     required this.userId,
     required this.fullName,
+    required this.points,
     required this.score,
     required this.total,
     required this.percentage,
@@ -158,6 +215,7 @@ class LeaderboardEntry {
         rank: json['rank'] as int,
         userId: json['user_id'] as String,
         fullName: json['full_name'] as String,
+        points: json['points'] as int? ?? 0,
         score: json['score'] as int,
         total: json['total'] as int,
         percentage: (json['percentage'] as num).toDouble(),

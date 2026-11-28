@@ -62,7 +62,7 @@ function formatDate(value: string) {
 
 async function handleDelete(attempt: GameAttemptAdmin) {
   await ElMessageBox.confirm(
-    `Remove this Quick Challenge round by ${attempt.user_full_name}? This also removes it from the leaderboard if it was their best.`,
+    `Remove this game round by ${attempt.user_full_name}? This also removes it from the leaderboard if it was their best.`,
     'Confirm',
     { type: 'warning' },
   )
@@ -70,13 +70,18 @@ async function handleDelete(attempt: GameAttemptAdmin) {
   ElMessage.success('Attempt removed')
   await Promise.all([load(), loadTopPlayer()])
 }
+
+const MODE_LABELS: Record<string, string> = { daily: 'Daily', course: 'Course', quick: 'Quick' }
+function modeLabel(mode: string) {
+  return MODE_LABELS[mode] ?? 'Quick'
+}
 </script>
 
 <template>
   <div class="page-header">
     <div>
       <h2>Game Attempts</h2>
-      <p>Every Quick Challenge round played, and the current leaderboard leader.</p>
+      <p>Every game round played (Daily, Quick and Course challenges), and the current leaderboard leader.</p>
     </div>
   </div>
 
@@ -90,9 +95,9 @@ async function handleDelete(attempt: GameAttemptAdmin) {
         <strong>{{ topPlayer.full_name }}</strong>
         <span class="top-player-card__meta">{{ topPlayer.score }}/{{ topPlayer.total }} correct &middot; {{ formatDate(topPlayer.achieved_at) }}</span>
       </div>
-      <div class="top-player-card__score">{{ topPlayer.percentage.toFixed(0) }}%</div>
+      <div class="top-player-card__score">{{ topPlayer.points.toLocaleString() }} pts</div>
     </template>
-    <span v-else class="top-player-card__empty">No one has played a Quick Challenge round yet.</span>
+    <span v-else class="top-player-card__empty">No one has played a game round yet.</span>
   </div>
 
   <div class="surface-card">
@@ -118,8 +123,14 @@ async function handleDelete(attempt: GameAttemptAdmin) {
           </div>
         </template>
       </el-table-column>
+      <el-table-column label="Mode" width="110">
+        <template #default="{ row }">{{ modeLabel(row.mode) }}</template>
+      </el-table-column>
       <el-table-column label="Course" min-width="160">
         <template #default="{ row }">{{ row.course_title ?? 'All courses' }}</template>
+      </el-table-column>
+      <el-table-column label="Points" width="110">
+        <template #default="{ row }"><strong>{{ row.points.toLocaleString() }}</strong></template>
       </el-table-column>
       <el-table-column label="Score" width="140">
         <template #default="{ row }">

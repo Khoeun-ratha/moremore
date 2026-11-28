@@ -14,6 +14,8 @@ interface Attempt {
   id: string
   user_id: string
   course_id: number | null
+  mode: string
+  points: number
   score: number
   total: number
   submitted_at: string
@@ -27,6 +29,9 @@ async function allAttempts(): Promise<Attempt[]> {
       id: d.id,
       user_id: a.user_id as string,
       course_id: (a.course_id as number | null) ?? null,
+      mode: (a.mode as string | undefined) ?? 'quick',
+      // Rounds played before points existed count 100 per correct answer.
+      points: (a.points as number | undefined) ?? (a.score as number) * 100,
       score: a.score as number,
       total: a.total as number,
       submitted_at: iso(a.submitted_at),
@@ -69,11 +74,11 @@ export async function deleteGameAttempt(id: string) {
   await deleteDoc(ref)
 }
 
-/** Each player's single best round, by percentage, then raw score, then who set it first. */
+/** Each player's single best round, by points, then correct answers, then who set it first (same as the app). */
 export async function getLeaderboard(limit = 5): Promise<LeaderboardEntry[]> {
   const [attempts, users] = await Promise.all([allAttempts(), listUsers()])
   const userMap = new Map(users.map((u) => [u.id, u]))
-  const key = (a: Attempt) => [-(a.score / a.total), -a.score, a.submitted_at] as const
+  const key = (a: Attempt) => [-a.points, -a.score, a.submitted_at] as const
   const better = (a: Attempt, b: Attempt) => {
     const [x, y] = [key(a), key(b)]
     return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2])
@@ -91,6 +96,7 @@ export async function getLeaderboard(limit = 5): Promise<LeaderboardEntry[]> {
       rank: i + 1,
       user_id: a.user_id,
       full_name: userMap.get(a.user_id)!.full_name,
+      points: a.points,
       score: a.score,
       total: a.total,
       percentage: round2((a.score / a.total) * 100),

@@ -6,6 +6,7 @@ import '../screens/auth/register_screen.dart';
 import '../models/certificate.dart';
 import '../screens/courses/course_detail_screen.dart';
 import '../screens/courses/course_list_screen.dart';
+import '../models/game.dart';
 import '../screens/games/admin_game_attempts_screen.dart';
 import '../screens/games/game_home_screen.dart';
 import '../screens/games/game_result_screen.dart';
@@ -199,10 +200,14 @@ GoRouter buildAppRouter(AuthStore authStore) {
         ),
       ),
       GoRoute(
-        path: '/games/quick',
+        path: '/games/play',
         pageBuilder: (context, state) => buildPageWithTransition(
           state: state,
-          child: GameScreen(courseId: state.extra as int?),
+          child: GameScreen(
+            launch: state.extra is GameLaunch
+                ? state.extra as GameLaunch
+                : const GameLaunch.quick(),
+          ),
         ),
       ),
       GoRoute(
@@ -211,10 +216,7 @@ GoRouter buildAppRouter(AuthStore authStore) {
           final args = state.extra as GameResultArgs;
           return buildPageWithTransition(
             state: state,
-            child: GameResultScreen(
-              result: args.result,
-              courseId: args.courseId,
-            ),
+            child: GameResultScreen(args: args),
           );
         },
       ),
@@ -222,7 +224,9 @@ GoRouter buildAppRouter(AuthStore authStore) {
         path: '/leaderboard',
         pageBuilder: (context, state) => buildPageWithTransition(
           state: state,
-          child: const LeaderboardScreen(),
+          child: LeaderboardScreen(
+            showToday: state.uri.queryParameters['board'] == 'today',
+          ),
         ),
       ),
       GoRoute(
